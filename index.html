@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Anrie</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Anrie"><meta name="theme-color" content="#2a78d6">
+<style>
+:root{--bg:#f3f4f2;--card:#fcfcfb;--ink:#1c1c1a;--sub:#66655f;--line:#e4e3de;--blue:#2a78d6;--track:#e6eef8;--on:#0f7a4d;--onbg:#e2f3ea}
+@media(prefers-color-scheme:dark){:root{--bg:#111110;--card:#1a1a19;--ink:#f1f0ec;--sub:#a5a49d;--line:#2e2e2b;--blue:#3987e5;--track:#1f2c3d;--on:#5fd39b;--onbg:#15301f}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,"Segoe UI",sans-serif}
+main{max-width:430px;margin:0 auto;padding:14px 14px 90px}
+h1{font-size:22px;margin:4px 0 0}.sub{color:var(--sub);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}
+h2{font-size:15px;margin:0 0 10px;display:flex;justify-content:space-between;gap:8px}
+h2 span{color:var(--sub);font-weight:400}
+.ring{display:flex;align-items:center;gap:14px}
+.ring svg{flex:none}.big{font-size:26px;font-weight:700}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:48px;padding:8px 10px;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.96)}
+.row{display:flex;gap:8px;margin-top:10px}.row>*{flex:1}
+.meals{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.meals button{text-align:left}.meals small{display:block;color:var(--sub);font-size:12px}
+button.on{background:var(--onbg);border-color:var(--on);color:var(--on)}button.on small{color:var(--on)}
+ul{list-style:none;margin:0;padding:0}
+li{border-top:1px solid var(--line)}
+li button{width:100%;border:0;border-radius:0;background:none;text-align:left;display:flex;gap:10px;align-items:center}
+li .box{width:24px;height:24px;border:2px solid var(--line);border-radius:7px;flex:none;text-align:center;line-height:20px}
+li button.on{background:none}li button.on .box{border-color:var(--on);background:var(--onbg)}
+li p{margin:0 0 8px 34px;color:var(--sub);font-size:13px}
+input[type=time]{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:48px;padding:0 8px}
+.chart{display:flex;gap:2px;align-items:flex-end;height:120px;border-bottom:1px solid var(--line);margin-top:8px}
+.col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11px;color:var(--sub)}
+.bar{width:24px;max-width:70%;background:var(--blue);border-radius:4px 4px 0 0}
+.axis{display:flex;gap:2px;font-size:11px;color:var(--sub);text-align:center;margin-top:4px}.axis span{flex:1}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 10px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;max-width:205px;border:0;background:none;color:var(--sub)}nav button.sel{color:var(--blue);font-weight:700}
+.note{font-size:12px;color:var(--sub);text-align:center;margin-top:14px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav><button id="t0" class="sel">Hôm nay</button><button id="t1">7 ngày</button></nav>
+<script>window.PLAN={"days": [{"d": "2026-12-23", "rest": false, "title": "A · Thân trên", "hiep": "Tuần 1: 1–2 hiệp mỗi bài · 15–20 phút", "items": [["Chống đẩy", "8–10", "Hai tay rộng hơn vai, thân thẳng từ đầu đến gót; hạ ngực gần sàn rồi đẩy lên, thở ra khi đẩy."], ["Chống đẩy tay hẹp", "6–8", "Hai tay hẹp hơn vai, khuỷu sát thân khi hạ, thân thẳng."], ["Nằm sấp nâng tay W", "10", "Nằm sấp, hai tay tạo chữ W, nâng tay và ngực nhẹ khỏi sàn rồi hạ chậm."], ["Trượt tay tường", "12", "Đứng cách tường một bước, trượt hai tay lên xuống chậm, thân thẳng."]]}, {"d": "2026-12-24", "rest": false, "title": "D · Cardio nhẹ", "hiep": "Tuần 1: 1–2 hiệp mỗi bài · 15–20 phút", "items": [["Đi tại chỗ", "", "Đi tại chỗ, khuỷu tay gập nhẹ, thở đều, giữ nhịp nhẹ nhàng."], ["Bước ngang", "", "Bước sang ngang hai bước rồi về, hai tay đưa nhẹ theo."], ["Nâng đùi nhẹ", "", "Nâng đùi lên ngang hông, đổi chân đều, không nghiêng người."], ["Đấm gió nhẹ", "", "Đấm tay về phía trước nhẹ nhàng, xoay nhẹ thân, thả lỏng vai."], ["Thả lỏng", "", "Giữ nhịp chậm, thở sâu, thả lỏng toàn thân."]]}, {"d": "2026-12-25", "rest": false, "title": "B · Chân/mông", "hiep": "Tuần 1: 1–2 hiệp mỗi bài · 15–20 phút", "items": [["Squat", "12", "Chân rộng bằng vai, hạ mông như ngồi ghế, đầu gối hướng theo mũi chân."], ["Chùng chân sau", "8 mỗi bên", "Bước một chân ra sau, hạ người thẳng xuống rồi đứng lên; đổi bên."], ["Nâng mông", "12", "Nằm ngửa gập gối, nâng mông lên siết nhẹ rồi hạ chậm."], ["Nhón gót", "15", "Đứng nhón gót lên, giữ một nhịp rồi hạ chậm."], ["Tựa tường", "20 giây", "Ngồi tựa tường như ghế vô hình, lưng và đùi áp tường, thở đều."]]}, {"d": "2026-12-26", "rest": true, "title": "Nghỉ đúng lịch", "hiep": "—", "items": []}, {"d": "2026-12-27", "rest": false, "title": "C · Toàn thân", "hiep": "Tuần 1: 1–2 hiệp mỗi bài · 15–20 phút", "items": [["Chống đẩy", "8", "Hai tay rộng hơn vai, thân thẳng từ đầu đến gót; hạ ngực gần sàn rồi đẩy lên, thở ra khi đẩy."], ["Squat", "12", "Chân rộng bằng vai, hạ mông như ngồi ghế, đầu gối hướng theo mũi chân."], ["Nâng mông", "12", "Nằm ngửa gập gối, nâng mông lên siết nhẹ rồi hạ chậm."], ["Bird dog", "8 mỗi bên", "Chống tay và gối, giơ tay phải + chân trái, giữ ngắn rồi đổi bên."], ["Bước dang tay chân", "30 giây", "Đứng, bước sang ngang kết hợp dang hai tay rồi thu về."]]}, {"d": "2026-12-28", "rest": false, "title": "D · Cardio nhẹ", "hiep": "Tuần 1: 1–2 hiệp mỗi bài · 15–20 phút", "items": [["Đi tại chỗ", "", "Đi tại chỗ, khuỷu tay gập nhẹ, thở đều, giữ nhịp nhẹ nhàng."], ["Bước ngang", "", "Bước sang ngang hai bước rồi về, hai tay đưa nhẹ theo."], ["Nâng đùi nhẹ", "", "Nâng đùi lên ngang hông, đổi chân đều, không nghiêng người."], ["Đấm gió nhẹ", "", "Đấm tay về phía trước nhẹ nhàng, xoay nhẹ thân, thả lỏng vai."], ["Thả lỏng", "", "Giữ nhịp chậm, thở sâu, thả lỏng toàn thân."]]}, {"d": "2026-12-29", "rest": true, "title": "Nghỉ đúng lịch", "hiep": "—", "items": []}, {"d": "2026-12-30", "rest": false, "title": "A · Thân trên", "hiep": "Từ tuần 2: tối đa 2–3 hiệp · 20–30 phút nếu thấy khỏe", "items": [["Chống đẩy", "8–10", "Hai tay rộng hơn vai, thân thẳng từ đầu đến gót; hạ ngực gần sàn rồi đẩy lên, thở ra khi đẩy."], ["Chống đẩy tay hẹp", "6–8", "Hai tay hẹp hơn vai, khuỷu sát thân khi hạ, thân thẳng."], ["Nằm sấp nâng tay W", "10", "Nằm sấp, hai tay tạo chữ W, nâng tay và ngực nhẹ khỏi sàn rồi hạ chậm."], ["Trượt tay tường", "12", "Đứng cách tường một bước, trượt hai tay lên xuống chậm, thân thẳng."]]}, {"d": "2026-12-31", "rest": false, "title": "D · Cardio nhẹ", "hiep": "Từ tuần 2: tối đa 2–3 hiệp · 20–30 phút nếu thấy khỏe", "items": [["Đi tại chỗ", "", "Đi tại chỗ, khuỷu tay gập nhẹ, thở đều, giữ nhịp nhẹ nhàng."], ["Bước ngang", "", "Bước sang ngang hai bước rồi về, hai tay đưa nhẹ theo."], ["Nâng đùi nhẹ", "", "Nâng đùi lên ngang hông, đổi chân đều, không nghiêng người."], ["Đấm gió nhẹ", "", "Đấm tay về phía trước nhẹ nhàng, xoay nhẹ thân, thả lỏng vai."], ["Thả lỏng", "", "Giữ nhịp chậm, thở sâu, thả lỏng toàn thân."]]}, {"d": "2027-01-01", "rest": false, "title": "B · Chân/mông", "hiep": "Từ tuần 2: tối đa 2–3 hiệp · 20–30 phút nếu thấy khỏe", "items": [["Squat", "12", "Chân rộng bằng vai, hạ mông như ngồi ghế, đầu gối hướng theo mũi chân."], ["Chùng chân sau", "8 mỗi bên", "Bước một chân ra sau, hạ người thẳng xuống rồi đứng lên; đổi bên."], ["Nâng mông", "12", "Nằm ngửa gập gối, nâng mông lên siết nhẹ rồi hạ chậm."], ["Nhón gót", "15", "Đứng nhón gót lên, giữ một nhịp rồi hạ chậm."], ["Tựa tường", "20 giây", "Ngồi tựa tường như ghế vô hình, lưng và đùi áp tường, thở đều."]]}, {"d": "2027-01-02", "rest": true, "title": "Nghỉ đúng lịch", "hiep": "—", "items": []}, {"d": "2027-01-03", "rest": false, "title": "C · Toàn thân", "hiep": "Từ tuần 2: tối đa 2–3 hiệp · 20–30 phút nếu thấy khỏe", "items": [["Chống đẩy", "8", "Hai tay rộng hơn vai, thân thẳng từ đầu đến gót; hạ ngực gần sàn rồi đẩy lên, thở ra khi đẩy."], ["Squat", "12", "Chân rộng bằng vai, hạ mông như ngồi ghế, đầu gối hướng theo mũi chân."], ["Nâng mông", "12", "Nằm ngửa gập gối, nâng mông lên siết nhẹ rồi hạ chậm."], ["Bird dog", "8 mỗi bên", "Chống tay và gối, giơ tay phải + chân trái, giữ ngắn rồi đổi bên."], ["Bước dang tay chân", "30 giây", "Đứng, bước sang ngang kết hợp dang hai tay rồi thu về."]]}, {"d": "2027-01-04", "rest": false, "title": "D · Cardio nhẹ", "hiep": "Từ tuần 2: tối đa 2–3 hiệp · 20–30 phút nếu thấy khỏe", "items": [["Đi tại chỗ", "", "Đi tại chỗ, khuỷu tay gập nhẹ, thở đều, giữ nhịp nhẹ nhàng."], ["Bước ngang", "", "Bước sang ngang hai bước rồi về, hai tay đưa nhẹ theo."], ["Nâng đùi nhẹ", "", "Nâng đùi lên ngang hông, đổi chân đều, không nghiêng người."], ["Đấm gió nhẹ", "", "Đấm tay về phía trước nhẹ nhàng, xoay nhẹ thân, thả lỏng vai."], ["Thả lỏng", "", "Giữ nhịp chậm, thở sâu, thả lỏng toàn thân."]]}, {"d": "2027-01-05", "rest": true, "title": "Nghỉ đúng lịch", "hiep": "—", "items": []}, {"d": "2027-01-06", "rest": false, "title": "A · Thân trên", "hiep": "Từ tuần 2: tối đa 2–3 hiệp · 20–30 phút nếu thấy khỏe", "items": [["Chống đẩy", "8–10", "Hai tay rộng hơn vai, thân thẳng từ đầu đến gót; hạ ngực gần sàn rồi đẩy lên, thở ra khi đẩy."], ["Chống đẩy tay hẹp", "6–8", "Hai tay hẹp hơn vai, khuỷu sát thân khi hạ, thân thẳng."], ["Nằm sấp nâng tay W", "10", "Nằm sấp, hai tay tạo chữ W, nâng tay và ngực nhẹ khỏi sàn rồi hạ chậm."], ["Trượt tay tường", "12", "Đứng cách tường một bước, trượt hai tay lên xuống chậm, thân thẳng."]]}, {"d": "2027-01-07", "rest": false, "title": "D · Cardio nhẹ", "hiep": "Từ tuần 2: tối đa 2–3 hiệp · 20–30 phút nếu thấy khỏe", "items": [["Đi tại chỗ", "", "Đi tại chỗ, khuỷu tay gập nhẹ, thở đều, giữ nhịp nhẹ nhàng."], ["Bước ngang", "", "Bước sang ngang hai bước rồi về, hai tay đưa nhẹ theo."], ["Nâng đùi nhẹ", "", "Nâng đùi lên ngang hông, đổi chân đều, không nghiêng người."], ["Đấm gió nhẹ", "", "Đấm tay về phía trước nhẹ nhàng, xoay nhẹ thân, thả lỏng vai."], ["Thả lỏng", "", "Giữ nhịp chậm, thở sâu, thả lỏng toàn thân."]]}, {"d": "2027-01-08", "rest": false, "title": "B · Chân/mông", "hiep": "Từ tuần 2: tối đa 2–3 hiệp · 20–30 phút nếu thấy khỏe", "items": [["Squat", "12", "Chân rộng bằng vai, hạ mông như ngồi ghế, đầu gối hướng theo mũi chân."], ["Chùng chân sau", "8 mỗi bên", "Bước một chân ra sau, hạ người thẳng xuống rồi đứng lên; đổi bên."], ["Nâng mông", "12", "Nằm ngửa gập gối, nâng mông lên siết nhẹ rồi hạ chậm."], ["Nhón gót", "15", "Đứng nhón gót lên, giữ một nhịp rồi hạ chậm."], ["Tựa tường", "20 giây", "Ngồi tựa tường như ghế vô hình, lưng và đùi áp tường, thở đều."]]}, {"d": "2027-01-09", "rest": true, "title": "Nghỉ đúng lịch", "hiep": "—", "items": []}, {"d": "2027-01-10", "rest": false, "title": "C · Toàn thân", "hiep": "Từ tuần 2: tối đa 2–3 hiệp · 20–30 phút nếu thấy khỏe", "items": [["Chống đẩy", "8", "Hai tay rộng hơn vai, thân thẳng từ đầu đến gót; hạ ngực gần sàn rồi đẩy lên, thở ra khi đẩy."], ["Squat", "12", "Chân rộng bằng vai, hạ mông như ngồi ghế, đầu gối hướng theo mũi chân."], ["Nâng mông", "12", "Nằm ngửa gập gối, nâng mông lên siết nhẹ rồi hạ chậm."], ["Bird dog", "8 mỗi bên", "Chống tay và gối, giơ tay phải + chân trái, giữ ngắn rồi đổi bên."], ["Bước dang tay chân", "30 giây", "Đứng, bước sang ngang kết hợp dang hai tay rồi thu về."]]}, {"d": "2027-01-11", "rest": false, "title": "D · Cardio nhẹ", "hiep": "Từ tuần 2: tối đa 2–3 hiệp · 20–30 phút nếu thấy khỏe", "items": [["Đi tại chỗ", "", "Đi tại chỗ, khuỷu tay gập nhẹ, thở đều, giữ nhịp nhẹ nhàng."], ["Bước ngang", "", "Bước sang ngang hai bước rồi về, hai tay đưa nhẹ theo."], ["Nâng đùi nhẹ", "", "Nâng đùi lên ngang hông, đổi chân đều, không nghiêng người."], ["Đấm gió nhẹ", "", "Đấm tay về phía trước nhẹ nhàng, xoay nhẹ thân, thả lỏng vai."], ["Thả lỏng", "", "Giữ nhịp chậm, thở sâu, thả lỏng toàn thân."]]}, {"d": "2027-01-12", "rest": true, "title": "Nghỉ đúng lịch", "hiep": "—", "items": []}, {"d": "2027-01-13", "rest": false, "title": "A · Thân trên", "hiep": "Từ tuần 2: tối đa 2–3 hiệp · 20–30 phút nếu thấy khỏe", "items": [["Chống đẩy", "8–10", "Hai tay rộng hơn vai, thân thẳng từ đầu đến gót; hạ ngực gần sàn rồi đẩy lên, thở ra khi đẩy."], ["Chống đẩy tay hẹp", "6–8", "Hai tay hẹp hơn vai, khuỷu sát thân khi hạ, thân thẳng."], ["Nằm sấp nâng tay W", "10", "Nằm sấp, hai tay tạo chữ W, nâng tay và ngực nhẹ khỏi sàn rồi hạ chậm."], ["Trượt tay tường", "12", "Đứng cách tường một bước, trượt hai tay lên xuống chậm, thân thẳng."]]}, {"d": "2027-01-14", "rest": false, "title": "D · Cardio nhẹ", "hiep": "Từ tuần 2: tối đa 2–3 hiệp · 20–30 phút nếu thấy khỏe", "items": [["Đi tại chỗ", "", "Đi tại chỗ, khuỷu tay gập nhẹ, thở đều, giữ nhịp nhẹ nhàng."], ["Bước ngang", "", "Bước sang ngang hai bước rồi về, hai tay đưa nhẹ theo."], ["Nâng đùi nhẹ", "", "Nâng đùi lên ngang hông, đổi chân đều, không nghiêng người."], ["Đấm gió nhẹ", "", "Đấm tay về phía trước nhẹ nhàng, xoay nhẹ thân, thả lỏng vai."], ["Thả lỏng", "", "Giữ nhịp chậm, thở sâu, thả lỏng toàn thân."]]}, {"d": "2027-01-15", "rest": false, "title": "B · Chân/mông", "hiep": "Từ tuần 2: tối đa 2–3 hiệp · 20–30 phút nếu thấy khỏe", "items": [["Squat", "12", "Chân rộng bằng vai, hạ mông như ngồi ghế, đầu gối hướng theo mũi chân."], ["Chùng chân sau", "8 mỗi bên", "Bước một chân ra sau, hạ người thẳng xuống rồi đứng lên; đổi bên."], ["Nâng mông", "12", "Nằm ngửa gập gối, nâng mông lên siết nhẹ rồi hạ chậm."], ["Nhón gót", "15", "Đứng nhón gót lên, giữ một nhịp rồi hạ chậm."], ["Tựa tường", "20 giây", "Ngồi tựa tường như ghế vô hình, lưng và đùi áp tường, thở đều."]]}, {"d": "2027-01-16", "rest": true, "title": "Nghỉ đúng lịch", "hiep": "—", "items": []}, {"d": "2027-01-17", "rest": false, "title": "C · Toàn thân", "hiep": "Từ tuần 2: tối đa 2–3 hiệp · 20–30 phút nếu thấy khỏe", "items": [["Chống đẩy", "8", "Hai tay rộng hơn vai, thân thẳng từ đầu đến gót; hạ ngực gần sàn rồi đẩy lên, thở ra khi đẩy."], ["Squat", "12", "Chân rộng bằng vai, hạ mông như ngồi ghế, đầu gối hướng theo mũi chân."], ["Nâng mông", "12", "Nằm ngửa gập gối, nâng mông lên siết nhẹ rồi hạ chậm."], ["Bird dog", "8 mỗi bên", "Chống tay và gối, giơ tay phải + chân trái, giữ ngắn rồi đổi bên."], ["Bước dang tay chân", "30 giây", "Đứng, bước sang ngang kết hợp dang hai tay rồi thu về."]]}, {"d": "2027-01-18", "rest": false, "title": "D · Cardio nhẹ", "hiep": "Từ tuần 2: tối đa 2–3 hiệp · 20–30 phút nếu thấy khỏe", "items": [["Đi tại chỗ", "", "Đi tại chỗ, khuỷu tay gập nhẹ, thở đều, giữ nhịp nhẹ nhàng."], ["Bước ngang", "", "Bước sang ngang hai bước rồi về, hai tay đưa nhẹ theo."], ["Nâng đùi nhẹ", "", "Nâng đùi lên ngang hông, đổi chân đều, không nghiêng người."], ["Đấm gió nhẹ", "", "Đấm tay về phía trước nhẹ nhàng, xoay nhẹ thân, thả lỏng vai."], ["Thả lỏng", "", "Giữ nhịp chậm, thở sâu, thả lỏng toàn thân."]]}, {"d": "2027-01-19", "rest": true, "title": "Nghỉ đúng lịch", "hiep": "—", "items": []}, {"d": "2027-01-20", "rest": false, "title": "A nhẹ · Thân trên (nhịp nhẹ)", "hiep": "Nhẹ — 1 hiệp, tùy sức", "items": [["Chống đẩy", "8–10", "Hai tay rộng hơn vai, thân thẳng từ đầu đến gót; hạ ngực gần sàn rồi đẩy lên, thở ra khi đẩy."], ["Chống đẩy tay hẹp", "6–8", "Hai tay hẹp hơn vai, khuỷu sát thân khi hạ, thân thẳng."], ["Nằm sấp nâng tay W", "10", "Nằm sấp, hai tay tạo chữ W, nâng tay và ngực nhẹ khỏi sàn rồi hạ chậm."], ["Trượt tay tường", "12", "Đứng cách tường một bước, trượt hai tay lên xuống chậm, thân thẳng."]]}, {"d": "2027-01-21", "rest": true, "title": "Tổng kết & phục hồi", "hiep": "—", "items": []}], "meals": [{"sang": ["Bánh mì trứng + sữa", "Phở bò (bát nhỏ)", "Xôi gà hoặc xôi đậu", "Sữa chua + trái cây + 1 nắm hạt"], "trua": ["Cơm văn phòng: cơm + 1 món mặn + 1 rau", "Cơm tấm (xin thêm rau)", "Bún thịt nướng · bún cá", "Bánh mì + sữa khi bận"], "toi": ["Cơm + cá hấp + rau luộc + canh", "Cơm + thịt nạc xào + rau", "Bún/phở thanh vị (bát vừa)", "Đậu hũ sốt + rau xào"], "phu": ["Sữa chua", "Trái cây (chuối, cam, táo…)", "1 nắm hạt (hạnh nhân, óc chó, hướng dương)", "Trứng luộc · sữa không đường"]}, {"sang": ["Bánh cuốn + chả (phần vừa)", "Hủ tiếu", "Bánh mì thịt + sữa", "Trứng ốp + bánh mì + trái cây"], "trua": ["Cơm văn phòng: cơm + cá/sườn + rau xào", "Bún bò (bát vừa)", "Phở gà", "Cơm gà (xin thêm rau, bớt da)"], "toi": ["Cơm + gà luộc/hấp + rau xào", "Canh rau + cá kho (phần vừa)", "Bún cá thanh vị", "Cơm + đậu hũ + rau"], "phu": ["Sữa không đường", "Chuối hoặc cam", "1 hũ sữa chua + trái cây", "Hạt hướng dương"]}, {"sang": ["Sandwich trứng hoặc bánh mì kẹp thịt + sữa", "Bún riêu (bát nhỏ)", "Cháo thịt bằm + trứng", "Sữa chua + chuối"], "trua": ["Cơm suất: 1 món mặn + 2 rau", "Bún chả", "Cơm chiên + rau (phần vừa)", "Bánh mì chả + trái cây"], "toi": ["Cơm + tôm/cá hấp + canh rau", "Miến gà (bát vừa) + rau", "Cơm + thịt bò xào rau", "Cháo cá + rau thơm"], "phu": ["Trái cây theo mùa", "Sữa chua", "2 quả trứng luộc", "Đậu nành nóng"]}]};</script>
+<script>
+const P=window.PLAN, KEY='anrie-mau-v1';
+let db={}; try{db=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dm=s=>s.slice(8)+'/'+s.slice(5,7);
+const today=iso(new Date());
+const get=k=>db[k]||{water:0,cigs:null,meals:{},ex:{},done:false,bed:'',wake:''};
+const day=()=>db[today]||(db[today]=get(today));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+let tab=0, sample=false;
+const GOAL=2000;
+const n=Math.max(0,P.days.findIndex(x=>x.d===today)), plan=P.days[n];
+const set=P.meals[n%P.meals.length];
+const SLOTS=[['sang','Sáng'],['trua','Trưa'],['toi','Tối'],['phu','Bữa phụ']];
+const el=document.getElementById('app');
+const hours=d=>{if(!d.bed||!d.wake)return null;const m=s=>+s.slice(0,2)*60+ +s.slice(3);return((m(d.wake)-m(d.bed)+1440)%1440)/60};
+
+function todayView(){
+  const d=get(today), r=34, c=2*Math.PI*r, f=Math.min(1,d.water/GOAL), h=hours(d);
+  return `<h1>Hôm nay</h1><div class="sub">Ngày ${n+1}/30 · ${dm(plan.d)}</div>
+  <section class="card"><h2>Nước</h2><div class="ring">
+    <svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="${r}" fill="none" stroke="var(--track)" stroke-width="10"/>
+    <circle cx="42" cy="42" r="${r}" fill="none" stroke="var(--blue)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${f*c} ${c}" transform="rotate(-90 42 42)" opacity="${f?1:0}"/></svg>
+    <div><div class="big">${d.water.toLocaleString('vi')} ml</div><div class="sub">mốc tham khảo ${GOAL.toLocaleString('vi')} ml</div></div></div>
+    <div class="row"><button data-w="250">+250</button><button data-w="500">+500</button><button data-w="-250">−250</button></div></section>
+  <section class="card"><h2>${plan.title}<span>${plan.rest?'':plan.items.filter((_,i)=>d.ex[i]).length+'/'+plan.items.length}</span></h2>
+    ${plan.rest?'<div class="sub">Không tập bù. Đi bộ hoặc giãn cơ nhẹ nếu thích.</div>':`<div class="sub">${plan.hiep}</div><ul>${plan.items.map((x,i)=>
+      `<li><button data-ex="${i}" class="${d.ex[i]?'on':''}"><span class="box">${d.ex[i]?'✓':''}</span><span>${x[0]} <span class="sub">${x[1]}</span></span></button>${plan.items.findIndex((_,j)=>!d.ex[j])===i&&x[2]?`<p>${x[2]}</p>`:''}</li>`).join('')}</ul>`}
+    <div class="row"><button data-done class="${d.done?'on':''}">${d.done?'✓ Đã ghi tập / nghỉ':'Hoàn thành hôm nay'}</button></div></section>
+  <section class="card"><h2>Bữa ăn<span>${Object.values(d.meals).filter(Boolean).length}/4</span></h2><div class="meals">
+    ${SLOTS.map(([k,l])=>`<button data-meal="${k}" class="${d.meals[k]?'on':''}">${d.meals[k]?'✓ ':''}${l}<small>${set[k][n%set[k].length]}</small></button>`).join('')}</div></section>
+  <section class="card"><h2>Thuốc lá</h2><div class="big">${d.cigs===null?'Chưa ghi':d.cigs+' điếu'}</div>
+    <div class="row"><button data-c="1">+1</button><button data-c="-1">−1</button><button data-c="0">Hôm nay 0</button></div></section>
+  <section class="card"><h2>Ngủ đêm qua<span>${h===null?'':h.toFixed(1).replace('.',',')+' giờ'}</span></h2>
+    <div class="row"><label class="sub">Đi ngủ<input type="time" data-s="bed" value="${d.bed}"></label><label class="sub">Thức dậy<input type="time" data-s="wake" value="${d.wake}"></label></div></section>
+  <div class="note">Dữ liệu chỉ nằm trên điện thoại này, chưa nối với bot.</div>`;
+}
+function chart(title,vals,labels,unit){
+  const max=Math.max(1,...vals.map(v=>v||0));
+  return `<section class="card"><h2>${title}<span>${unit}</span></h2><div class="chart">${vals.map(v=>
+    `<div class="col">${v===null?'–':v.toLocaleString('vi')}<div class="bar" style="height:${v?Math.max(3,v/max*96):0}px"></div></div>`).join('')}</div>
+    <div class="axis">${labels.map(l=>`<span>${l}</span>`).join('')}</div></section>`;
+}
+function weekView(){
+  const keys=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return iso(d)});
+  const S={water:[1500,1750,1250,2000,1500,2250,1000],cigs:[9,8,8,6,7,5,4],sleep:[6,6.5,5.5,7,6,7.5,7]};
+  const rows=keys.map(k=>db[k]);
+  const pick=(name,f)=>sample?S[name]:rows.map(r=>r?f(r):null);
+  return `<h1>7 ngày</h1><div class="sub">${sample?'ĐANG XEM SỐ LIỆU GIẢ để hình dung':'Số liệu Đại ca đã bấm trong bản mẫu'}</div>
+  ${chart('Nước',pick('water',r=>r.water||null),keys.map(dm),'ml')}
+  ${chart('Thuốc lá',pick('cigs',r=>r.cigs),keys.map(dm),'điếu')}
+  ${chart('Giấc ngủ',pick('sleep',r=>{const h=hours(r);return h===null?null:Math.round(h*10)/10}),keys.map(dm),'giờ')}
+  <div class="row"><button data-sample>${sample?'Xem số liệu của tôi':'Xem thử với số liệu giả'}</button></div>
+  <div class="note">Dấu – là chưa ghi, không tính là 0.</div>`;
+}
+function render(){el.innerHTML=tab?weekView():todayView();t0.className=tab?'':'sel';t1.className=tab?'sel':''}
+el.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return; const a=b.dataset;
+  if('sample' in a){sample=!sample;return render()}
+  const d=day();
+  if('w' in a)d.water=Math.max(0,d.water+ +a.w);
+  else if('c' in a)d.cigs=a.c==='0'?0:Math.max(0,(d.cigs||0)+ +a.c);
+  else if('meal' in a)d.meals[a.meal]=!d.meals[a.meal];
+  else if('ex' in a){d.ex[a.ex]=!d.ex[a.ex]}
+  else if('done' in a)d.done=!d.done;
+  if(navigator.vibrate)navigator.vibrate(12);
+  save();render();
+});
+el.addEventListener('change',e=>{const k=e.target.dataset.s;if(k){day()[k]=e.target.value;save();render()}});
+t0.onclick=()=>{tab=0;render()};t1.onclick=()=>{tab=1;render()};
+render();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&iso(new Date())!==today)location.reload()});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+</script>
+</body>
+</html>
