@@ -111,7 +111,7 @@ const NAMES={water:'Nước',gym:'Bài tập',eat:'Bữa ăn',smoke:'Thuốc lá
 const IDS=Object.keys(NAMES);
 const sleepText=d=>{const h=hours(d);return h===null?'Chưa ghi':num(Math.round(h*10)/10)+' giờ'};
 const past=()=>cur()===today?'':`<div class="past">Đang ghi ngày ${dm(cur())}<button data-today>Về ${today>P.days[29].d?'ngày cuối':'hôm nay'}</button></div>`;
-const BOTKEY='anrie-bot', BKKEY='anrie-bk';
+const BOTKEY='anrie-bot', BKKEY='anrie-bk', VER='8';
 const ls=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 function payload(){ // gói 1 ngày, tối đa 64 ký tự theo giới hạn của Telegram
@@ -214,7 +214,9 @@ function dataView(){
     <div class="sub">Sao lưu gần nhất: ${ls(BKKEY)?new Date(+ls(BKKEY)).toLocaleDateString('vi'):'chưa có'}</div>
     <div class="row"><label class="filebtn">Khôi phục từ bản sao lưu<input type="file" accept=".json,.txt,application/json,text/plain" id="restore" hidden></label></div></section>
   <section class="card"><h2>Nối với bot poteto</h2><div class="sub">Nhập tên bot Telegram một lần. Sau đó màn chính có nút gửi số liệu; trong Telegram bấm <b>Bắt đầu</b> rồi <b>Lưu</b>.</div>
-    <div class="row"><input type="text" id="botname" autocapitalize="off" autocorrect="off" value="${esc(ls(BOTKEY))}" placeholder="@tên_bot"></div></section>`;
+    <div class="row"><input type="text" id="botname" autocapitalize="off" autocorrect="off" value="${esc(ls(BOTKEY))}" placeholder="@tên_bot"></div></section>
+  <section class="card"><h2>Cập nhật</h2><div class="sub">Đang dùng bản ${VER}. Có bản mới thì app tự nạp khi mở lại; số liệu giữ nguyên.</div>
+    <div class="row"><button data-update>Kiểm tra bản mới</button></div></section>`;
 }
 function render(){
   el.innerHTML=[()=>sec?detail(sec):homeView(),progressView,planView,dataView][tab]();
@@ -255,6 +257,7 @@ el.addEventListener('click',e=>{
   if('setup' in a){tab=3;return show()}
   if('csv' in a)return download('poteto.csv',csv(),'text/csv');
   if('backup' in a)return backup();
+  if('update' in a)return update(true);
   const k=cur(), old=db[k]?JSON.parse(JSON.stringify(db[k])):undefined, d=get(k);
   let msg='Đã ghi';
   if('w' in a){d.water=Math.max(0,d.water+ +a.w);msg=(+a.w>0?'+':'−')+Math.abs(+a.w)+' ml nước'}
@@ -282,7 +285,13 @@ el.addEventListener('change',e=>{
 });
 document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{if(i===0){n=last;if(sec)return tab=0,goHome()}sec=null;tab=i;show()});
 render();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&iso(new Date())!==today)location.reload()});
+async function update(ask){
+  try{const v=(await(await fetch('index.html',{cache:'no-store'})).text()).match(/VER='(\d+)'/);
+    if(v&&+v[1]>+VER)return location.reload();
+    if(ask)toast('Đang là bản mới nhất')}
+  catch(e){if(ask)toast('Chưa kiểm tra được, xem lại mạng')}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(iso(new Date())!==today)location.reload();else update()});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 </script>
