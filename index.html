@@ -70,6 +70,7 @@ nav button.sel{background:var(--amber-soft);color:var(--amber-ink)}
 nav[hidden]{display:none}
 .field{display:block}.big-opt{min-height:52px;font-size:17px}
 .tip{display:block;width:100%;text-align:left;margin-top:10px;font-weight:400;font-size:14px;line-height:1.45;background:var(--amber-soft);border-color:var(--amber-soft)}
+.invite{display:flex;gap:6px;align-items:center;margin-top:10px}.invite .send{flex:1;margin:0}.invite .link{margin:0;flex:none}
 .link{display:block;margin:6px auto 0;background:none;border-color:transparent;box-shadow:none;color:var(--sub);text-decoration:underline}
 .fact{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--line)}.fact b{text-align:right}
 .advice{margin:8px 0;line-height:1.5}
@@ -117,18 +118,20 @@ function targets(p){
   const minW=Math.ceil(18.5*(p.height/100)**2*10)/10;
   let target=adult&&(goal==='lose'||goal==='gain')?p.target:null;
   if(target!==null&&target<minW){target=minW;notes.push('Cân nặng mong muốn được nâng lên '+String(minW).replace('.',',')+' kg (BMI 18,5) để không xuống mức thiếu cân.')}
+  const keep=target!==null&&(goal==='lose'?p.weight<=target:p.weight>=target);
+  if(keep)notes.push('Bạn đã đạt cân nặng mong muốn: năng lượng chuyển sang mức giữ cân.');
   // Nước: khuyến nghị 2012 của Viện Dinh dưỡng, tính cả nước trong canh, sữa, trái cây
   const water=p.careful?null:Math.min(adult?3500:3000,Math.max(1500,to50(p.weight*(!adult?40:p.age>55?30:35))));
   // Năng lượng: công thức Mifflin-St Jeor, chỉ để tham khảo
   let kcal=null;
   if(adult&&!p.careful&&p.sex!=='x'){
     const bmr=10*p.weight+6.25*p.height-5*p.age+(p.sex==='m'?5:-161), tdee=bmr*{1:1.2,2:1.375,3:1.55}[p.activity];
-    kcal=to50(goal==='lose'?Math.max(tdee-400,Math.min(tdee,p.sex==='m'?1500:1200)):goal==='gain'?tdee+300:tdee);
+    kcal=to50(keep?tdee:goal==='lose'?Math.max(tdee-400,Math.min(tdee,p.sex==='m'?1500:1200)):goal==='gain'?tdee+300:tdee);
   }
   const sleep=p.age<13?'9–12 giờ':p.age<18?'8–10 giờ':p.age<=60?'ít nhất 7 giờ':null;
   const move=p.careful?'Đi bộ và giãn cơ nhẹ theo sức; hỏi bác sĩ trước khi tăng cường độ.':!adult?'Trung bình ít nhất 60 phút vận động mỗi ngày (WHO).'
     :p.age>=65?'150–300 phút vừa phải mỗi tuần, tăng cơ và thăng bằng ít nhất 3 ngày (WHO).':'150–300 phút vừa phải mỗi tuần và tập tăng cơ ít nhất 2 ngày (WHO).';
-  return {goal,bmi,cls:adult?bmiClass(bmi):null,water,kcal,sleep,move,target,notes};
+  return {goal,bmi,cls:adult?bmiClass(bmi):null,water,kcal,sleep,move,target,keep,notes};
 }
 // [id, tên, số lần, cách làm, nhóm, vùng chịu lực, mức, dụng cụ]
 const EX=[
@@ -214,9 +217,9 @@ const QUIT_LINE='Tư vấn cai thuốc lá miễn phí: 1800 6606 (Bệnh viện
 // days: 7 ngày gần nhất, cũ đến mới; mỗi phần tử là {water,cigs,sleep,done,rest,weight,logged}
 function advise(p,days,waterGoal){
   const t=p?targets(p):null, out=[], logged=days.filter(d=>d.logged);
-  const avg=f=>{const v=days.map(f).filter(x=>x!==null&&x!==undefined&&x!==0);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+  const avg=(f,list=days)=>{const v=list.map(f).filter(x=>x!==null&&x!==undefined&&x!==0);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
   if(p&&p.careful)out.push('Bạn có vấn đề sức khỏe cần lưu ý: hỏi bác sĩ trước khi tăng vận động hoặc đổi cách ăn. Đau ngực, khó thở, chóng mặt thì dừng ngay.');
-  const w=avg(d=>d.water);
+  const w=avg(d=>d.water,days.slice(0,-1)); // hôm nay chưa hết ngày nên không tính
   if(w!==null&&waterGoal&&w<waterGoal*0.8)out.push(`Nước trung bình ${Math.round(w)} ml/ngày, thấp hơn mốc ${waterGoal} ml. Để sẵn chai nước trong tầm tay.`);
   const s=avg(d=>d.sleep), need=!p||(p.age>=18&&p.age<=60)?7:p.age<18?8:null;
   if(s!==null&&need&&s<need)out.push(`Bạn ngủ trung bình ${String(Math.round(s*10)/10).replace('.',',')} giờ. Thử đi ngủ sớm hơn 30 phút và cất điện thoại trước khi ngủ.`);
@@ -227,7 +230,7 @@ function advise(p,days,waterGoal){
   const planned=days.filter(d=>d.rest===false).length, did=days.filter(d=>d.rest===false&&d.done).length;
   if(planned>=2&&did<planned/2&&logged.length>=3)out.push(`Tuần này bạn tập ${did}/${planned} buổi. Một buổi ngắn 10–15 phút vẫn hơn là nghỉ hẳn.`);
   if(logged.length<3)out.push('Ghi vài ngày liền để lời khuyên sát với bạn hơn.');
-  if(t)out.push(FOOD_TIPS[t.goal]);
+  if(t)out.push(FOOD_TIPS[t.keep?'fit':t.goal]);
   if(!out.length)out.push('Tuần này ổn. Giữ nhịp đều như vậy.');
   return out;
 }
@@ -337,7 +340,7 @@ function homeView(){
   <div><h1>${cur()===today?'Hôm nay':dm(cur())}</h1><div class="sub">Ngày ${n+1}/30 · ${dm(cur())}</div></div>
   <button data-day="1" aria-label="Ngày sau" ${n<last?'':'disabled'}>${ic('next')}</button></div>${past()}
   ${today>P.days[29].d?'<button class="send" data-cycle>Đã xong 30 ngày · Bắt đầu chu kỳ mới</button>':''}
-  ${cur()===today?`<button class="tip" data-tips><b>Gợi ý</b> ${advise(nowProfile(),week(),GOAL)[0]}</button>`:''}
+  ${!C.profile&&!C.noinvite&&n===last?'<div class="invite"><button class="send" data-wizard>Tạo lộ trình riêng cho bạn</button><button class="link" data-noinvite>Để sau</button></div>':cur()===today?`<button class="tip" data-tips><b>Gợi ý</b> ${advise(nowProfile(),week(),GOAL)[0]}</button>`:''}
   ${IDS.map(k=>({
   water:()=>row('water',num(d.water)+' ml','Nước · mốc '+num(GOAL),'<button class="quick" data-w="250">+250</button>',`<i class="meter"><i style="width:${Math.min(100,d.water/GOAL*100)}%"></i></i>`),
   gym:()=>row('gym',d.done?'Đã ghi':(!free&&plan.rest?'Nghỉ':'Chưa tập'),free?'Tập luyện':plan.title,`<button class="quick ${d.done?'on':''}" data-done aria-label="Ghi đã tập hoặc nghỉ">✓</button>`),
@@ -345,7 +348,7 @@ function homeView(){
   smoke:()=>row('smoke',d.cigs===null?'Chưa ghi':d.cigs+' điếu','Thuốc lá','<button class="quick" data-c="1">+1</button>'),
   sleep:()=>row('sleep',sleepText(d),'Ngủ đêm trước',go('sleep')),
   body:()=>row('body',d.weight?dec(d.weight)+' kg':'Chưa ghi',d.steps?num(d.steps)+' bước':'Cân nặng, số bước',go('body')),
-  check:()=>row('check',done(d)+'/'+shown().length,'Checklist',go('check'))})[k]()).join('')}${!C.profile&&!C.noinvite?'<button class="send" data-wizard>Tạo lộ trình riêng cho bạn</button><button class="link" data-noinvite>Để sau</button>':''}${sendRow()}${backupHint()}`;
+  check:()=>row('check',done(d)+'/'+shown().length,'Checklist',go('check'))})[k]()).join('')}${sendRow()}${backupHint()}`;
 }
 function detail(sec){
   const d=get(cur()), plan=P.days[n], set=P.meals[(n+alt)%P.meals.length], r=34, c=2*Math.PI*r, f=Math.min(1,d.water/GOAL);
@@ -523,11 +526,16 @@ function wizNext(form){
   const err=STEPS[wiz.i][2](new FormData(form),wiz.a); if(err)return toast(err);
   wiz.i++;try{history.pushState({wiz:wiz.i},'')}catch(e){}show();
 }
+function leaveWizard(then){
+  const k=history.state&&history.state.wiz!=null?history.state.wiz+1:0; wiz=null;
+  if(!k)return then();
+  addEventListener('popstate',then,{once:true}); history.go(-k);
+}
 function useProfile(){
   const p=fixProfile(wiz.a), t=targets(p);
   cfg=fix({...C,profile:p,gym:'coach',feel:0,start:today,goal:t.water||(p.careful?C.goal:2000),
     on:{...C.on,gym:true,body:true,smoke:t.goal==='quit'||C.on.smoke}},C);
-  saveCfg(); const d=get(today); d.weight=p.weight; db[today]=d; save(); location.reload();
+  saveCfg(); const d=get(today); d.weight=p.weight; db[today]=d; save(); leaveWizard(()=>location.reload());
 }
 function dataView(){
   if(settings)return setupView();
@@ -567,7 +575,7 @@ function openSec(id){ sec=id; tab=0;
 function goHome(){ sec=null; if(pushed){pushed=false;try{history.back()}catch(e){}} show() }
 addEventListener('popstate',e=>{if(wiz){if(e.state&&e.state.wiz!=null)wiz.i=e.state.wiz;else wiz=null;return show()}sec=e.state&&e.state.sec||null;pushed=!!sec;tab=0;show()});
 function toast(msg,canUndo){const t=document.getElementById('toast');document.getElementById('undo').hidden=!canUndo;t.querySelector('span').textContent=msg;t.hidden=false;clearTimeout(timer);timer=setTimeout(()=>t.hidden=true,4000)}
-document.getElementById('undo').onclick=()=>{if(!undo)return;if(undo.old===undefined)delete db[undo.k];else db[undo.k]=undo.old;undo=null;save();render();document.getElementById('toast').hidden=true};
+document.getElementById('undo').onclick=()=>{if(!undo)return;if(undo.old===undefined)delete db[undo.k];else db[undo.k]=undo.old;if(undo.feel!==C.feel){C.feel=cfg.feel=undo.feel;saveCfg();applyPlan()}undo=null;save();render();document.getElementById('toast').hidden=true};
 function setCk(d,i,v){ // checklist, bữa ăn và buổi tập luôn khớp nhau
   if(v)d.ck[i]=v;else delete d.ck[i];
   if(i<3)d.meals[SLOTS[i][0]]=v==='co';
@@ -585,7 +593,7 @@ el.addEventListener('click',e=>{
   if('setup' in a){tab=3;settings=false;return show()}
   if('wizard' in a)return startWizard();
   if('wback' in a){try{history.back()}catch(e){}return}
-  if('wquit' in a){wiz=null;return show()}
+  if('wquit' in a){const back=tab;return leaveWizard(()=>{tab=back;show()})}
   if('wuse' in a)return useProfile();
   if('manual' in a){manual=true;return show()}
   if('welcome' in a){manual=false;return show()}
@@ -598,7 +606,7 @@ el.addEventListener('click',e=>{
   if('csv' in a)return download('poteto.csv',csv(),'text/csv');
   if('backup' in a)return backup();
   if('update' in a)return update(true);
-  const k=cur(), old=db[k]?JSON.parse(JSON.stringify(db[k])):undefined, d=get(k);
+  const k=cur(), old=db[k]?JSON.parse(JSON.stringify(db[k])):undefined, d=get(k), feel=C.feel;
   let msg='Đã ghi';
   if('w' in a){d.water=Math.max(0,d.water+ +a.w);msg=(+a.w>0?'+':'−')+Math.abs(+a.w)+' ml nước'}
   else if('wn' in a){const v=Math.round(+document.getElementById('wn').value);if(!(v>0&&v<=3000))return toast('Nhập số từ 1 đến 3000');d.water+=v;msg='+'+v+' ml nước'}
@@ -611,7 +619,7 @@ el.addEventListener('click',e=>{
   else if('copy' in a){const p=get(P.days[n-1].d);d.bed=p.bed;d.wake=p.wake}
   else if('ck' in a){const order=['','co','chua','kad'];setCk(d,+a.ck,order[(order.indexOf(ck(d,+a.ck))+1)%4])}
   else return;
-  db[k]=d; undo={k,old};
+  db[k]=d; undo={k,old,feel};
   if(navigator.vibrate)navigator.vibrate(12);
   save();render();if(!('ex' in a)&&!('ck' in a))toast(msg,true);
 });
