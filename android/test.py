@@ -72,7 +72,7 @@ def smoke():
     tap(r'^save ?$', '06-hop-luu-tep')
     need(r'Sao lưu gần nhất: \d', '07-da-luu')
     tap(r'Khôi phục', '08-nut-khoi-phuc')
-    tap(r'poteto-sao-luu', '09-chon-tep')
+    tap(r'^poteto-sao-luu', '09-chon-tep')
     tap(r'^(OK|đồng ý) ?$', '10-xac-nhan')
     need(r'250 ml', '11-khoi-phuc-xong')
     tap(r'Checklist', '12-mo-muc')
