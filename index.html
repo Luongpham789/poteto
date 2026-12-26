@@ -62,8 +62,9 @@ nav button.sel{background:var(--amber-soft);color:var(--amber-ink)}
 .pager button{display:flex;align-items:center;justify-content:center;gap:4px}
 .past{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--amber-soft);color:var(--amber-ink);border-radius:14px;padding:6px 6px 6px 14px;margin-top:8px;font-weight:800}
 .past button{min-height:40px;box-shadow:none}
-#toast{position:fixed;left:14px;right:14px;bottom:calc(92px + env(safe-area-inset-bottom));max-width:400px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--ink);color:var(--bg);border-radius:16px;padding:6px 6px 6px 16px;font-weight:700;z-index:2}
+#toast #undo[hidden]{display:none}#toast{position:fixed;left:14px;right:14px;bottom:calc(92px + env(safe-area-inset-bottom));max-width:400px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--ink);color:var(--bg);border-radius:16px;padding:6px 6px 6px 16px;font-weight:700;z-index:2}
 #toast[hidden]{display:none}#toast button{background:none;color:inherit;border-color:transparent;box-shadow:none;text-decoration:underline;min-height:44px}
+.send{display:block;width:100%;margin-top:8px;min-height:48px;padding:11px;text-align:center;text-decoration:none;font:inherit;font-weight:800;color:var(--amber-ink);background:var(--amber-soft);border:2px solid var(--line);border-radius:16px}
 </style>
 </head>
 <body>
@@ -110,6 +111,34 @@ const NAMES={water:'Nước',gym:'Bài tập',eat:'Bữa ăn',smoke:'Thuốc lá
 const IDS=Object.keys(NAMES);
 const sleepText=d=>{const h=hours(d);return h===null?'Chưa ghi':num(Math.round(h*10)/10)+' giờ'};
 const past=()=>cur()===today?'':`<div class="past">Đang ghi ngày ${dm(cur())}<button data-today>Về ${today>P.days[29].d?'ngày cuối':'hôm nay'}</button></div>`;
+const BOTKEY='anrie-bot', BKKEY='anrie-bk';
+const ls=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+function payload(){ // gói 1 ngày, tối đa 64 ký tự theo giới hạn của Telegram
+  const d=get(cur()), p=['a1',cur().slice(5,7)+cur().slice(8)];
+  if(d.water)p.push('w'+Math.min(d.water,20000));
+  if(d.cigs!==null)p.push('c'+Math.min(d.cigs,200));
+  const m=SLOTS.reduce((v,[k],i)=>v+(d.meals[k]?1<<i:0),0); if(m)p.push('m'+m);
+  if(d.bed&&d.wake)p.push('s'+(d.bed+d.wake).replace(/:/g,''));
+  const c=ITEMS.map((_,i)=>['','co','chua','kad'].indexOf(ck(d,i))).join(''); if(/[1-3]/.test(c))p.push('k'+c);
+  return p.length>2?p.join('-'):'';
+}
+function sendRow(){
+  const bot=ls(BOTKEY), code=payload();
+  if(!code)return '';
+  return bot?`<a class="send" target="_blank" rel="noopener" href="https://t.me/${encodeURIComponent(bot)}?start=${code}">Gửi ngày này sang bot Anrie</a>`
+    :'<button class="send" data-setup>Nối với bot Anrie</button>';
+}
+function backupHint(){
+  const days=Object.keys(db).length, last=+ls(BKKEY)||0;
+  return days>=3&&Date.now()-last>3*864e5?'<button class="send" data-backup>Đã vài ngày chưa sao lưu · Sao lưu ngay</button>':'';
+}
+async function backup(){
+  const text=JSON.stringify(db), f=new File([text],'anrie-sao-luu-'+today+'.txt',{type:'text/plain'});
+  try{ if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});lsSet(BKKEY,Date.now());return render()} }
+  catch(e){ if(e.name==='AbortError')return }
+  download('anrie-sao-luu-'+today+'.json',text,'application/json');lsSet(BKKEY,Date.now());render();
+}
 function homeView(){
   const d=get(cur()), plan=P.days[n], nck=ITEMS.filter((_,i)=>ck(d,i)).length;
   const row=(id,value,label,quick,extra='')=>`<section class="item"><button class="open" data-sec="${id}">${ic(id)}<span><b>${value}</b><small>${label}</small></span></button>${quick}${extra}</section>`;
@@ -122,7 +151,7 @@ function homeView(){
   ${row('eat',meals(d)+'/4 bữa','Bữa ăn · chạm để ghi món',go('eat'),`<div class="chips">${SLOTS.map(([k,l])=>`<button data-meal="${k}" class="${d.meals[k]?'on':''}">${d.meals[k]?'✓ ':''}${k==='phu'?'Phụ':l}</button>`).join('')}</div>`)}
   ${row('smoke',d.cigs===null?'Chưa ghi':d.cigs+' điếu','Thuốc lá','<button class="quick" data-c="1">+1</button>')}
   ${row('sleep',sleepText(d),'Ngủ đêm trước',go('sleep'))}
-  ${row('check',nck+'/10','Checklist',go('check'))}`;
+  ${row('check',nck+'/10','Checklist',go('check'))}${sendRow()}${backupHint()}`;
 }
 function detail(sec){
   const d=get(cur()), plan=P.days[n], set=P.meals[(n+alt)%P.meals.length], r=34, c=2*Math.PI*r, f=Math.min(1,d.water/GOAL);
@@ -182,7 +211,10 @@ function planView(){
 function dataView(){
   return `<h1>Dữ liệu</h1><section class="card"><h2>Sao lưu</h2><div class="sub">Dữ liệu nằm trên điện thoại, nên thỉnh thoảng lưu một bản.</div>
     <div class="row"><button data-csv>Xuất bảng (Excel)</button><button data-backup>Sao lưu</button></div>
-    <div class="row"><label class="filebtn">Khôi phục từ bản sao lưu<input type="file" accept=".json,application/json" id="restore" hidden></label></div></section>`;
+    <div class="sub">Sao lưu gần nhất: ${ls(BKKEY)?new Date(+ls(BKKEY)).toLocaleDateString('vi'):'chưa có'}</div>
+    <div class="row"><label class="filebtn">Khôi phục từ bản sao lưu<input type="file" accept=".json,.txt,application/json,text/plain" id="restore" hidden></label></div></section>
+  <section class="card"><h2>Nối với bot Anrie</h2><div class="sub">Nhập tên bot Telegram một lần. Sau đó màn chính có nút gửi số liệu; trong Telegram bấm <b>Bắt đầu</b> rồi <b>Lưu</b>.</div>
+    <div class="row"><input type="text" id="botname" autocapitalize="off" autocorrect="off" value="${esc(ls(BOTKEY))}" placeholder="@tên_bot"></div></section>`;
 }
 function render(){
   el.innerHTML=[()=>sec?detail(sec):homeView(),progressView,planView,dataView][tab]();
@@ -204,7 +236,7 @@ function openSec(id){ sec=id; tab=0;
   show() }
 function goHome(){ sec=null; if(pushed){pushed=false;try{history.back()}catch(e){}} show() }
 addEventListener('popstate',e=>{sec=e.state&&e.state.sec||null;pushed=!!sec;tab=0;show()});
-function toast(msg){const t=document.getElementById('toast');t.querySelector('span').textContent=msg;t.hidden=false;clearTimeout(timer);timer=setTimeout(()=>t.hidden=true,4000)}
+function toast(msg,canUndo){const t=document.getElementById('toast');document.getElementById('undo').hidden=!canUndo;t.querySelector('span').textContent=msg;t.hidden=false;clearTimeout(timer);timer=setTimeout(()=>t.hidden=true,4000)}
 document.getElementById('undo').onclick=()=>{if(!undo)return;if(undo.old===undefined)delete db[undo.k];else db[undo.k]=undo.old;undo=null;save();render();document.getElementById('toast').hidden=true};
 function setCk(d,i,v){ // checklist, bữa ăn và buổi tập luôn khớp nhau
   if(v)d.ck[i]=v;else delete d.ck[i];
@@ -220,8 +252,9 @@ el.addEventListener('click',e=>{
   if('open' in a){if(+a.open>last)return toast('Chưa đến ngày này');n=+a.open;tab=0;sec=null;return show()}
   if('sample' in a){sample=!sample;return render()}
   if('alt' in a){alt++;return render()}
+  if('setup' in a){tab=3;return show()}
   if('csv' in a)return download('anrie.csv',csv(),'text/csv');
-  if('backup' in a)return download('anrie-sao-luu.json',JSON.stringify(db),'application/json');
+  if('backup' in a)return backup();
   const k=cur(), old=db[k]?JSON.parse(JSON.stringify(db[k])):undefined, d=get(k);
   let msg='Đã ghi';
   if('w' in a){d.water=Math.max(0,d.water+ +a.w);msg=(+a.w>0?'+':'−')+Math.abs(+a.w)+' ml nước'}
@@ -235,12 +268,14 @@ el.addEventListener('click',e=>{
   else return;
   db[k]=d; undo={k,old};
   if(navigator.vibrate)navigator.vibrate(12);
-  save();render();if(!('ex' in a)&&!('ck' in a))toast(msg);
+  save();render();if(!('ex' in a)&&!('ck' in a))toast(msg,true);
 });
 el.addEventListener('input',e=>{const k=e.target.dataset.food;if(k){const d=day();d.food[k]=e.target.value;save()}});
 el.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='wn')el.querySelector('[data-wn]').click();else if(e.target.dataset.food)e.target.blur()});
 el.addEventListener('change',e=>{
   const t=e.target;
+  if(t.id==='botname'){const v=t.value.trim().replace(/^@|^https?:\/\/t\.me\//,'');
+    if(v&&!/^\w{5,32}$/.test(v))return toast('Tên bot chưa đúng');lsSet(BOTKEY,v);return toast(v?'Đã nối với @'+v:'Đã bỏ nối bot')}
   if(t.dataset.s){const d=day();d[t.dataset.s]=t.value;save();document.getElementById('slept').textContent=sleepText(d)}
   else if(t.id==='restore'&&t.files[0])t.files[0].text().then(s=>{const x=JSON.parse(s);if(!x||typeof x!=='object'||!Object.keys(x).every(k=>idx(k)>=0))throw 0;
     if(confirm('Thay dữ liệu hiện tại bằng bản sao lưu?')){db=x;save();tab=0;sec=null;show()}}).catch(()=>alert('Tệp không đúng bản sao lưu Anrie'));
