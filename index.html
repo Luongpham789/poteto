@@ -111,7 +111,7 @@ const NAMES={water:'Nước',gym:'Bài tập',eat:'Bữa ăn',smoke:'Thuốc lá
 const IDS=Object.keys(NAMES);
 const sleepText=d=>{const h=hours(d);return h===null?'Chưa ghi':num(Math.round(h*10)/10)+' giờ'};
 const past=()=>cur()===today?'':`<div class="past">Đang ghi ngày ${dm(cur())}<button data-today>Về ${today>P.days[29].d?'ngày cuối':'hôm nay'}</button></div>`;
-const BOTKEY='anrie-bot', BKKEY='anrie-bk', VER='8';
+const BOTKEY='anrie-bot', BKKEY='anrie-bk', VER='9', NATIVE=window.PotetoNative;
 const ls=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 function payload(){ // gói 1 ngày, tối đa 64 ký tự theo giới hạn của Telegram
@@ -134,7 +134,9 @@ function backupHint(){
   return days>=3&&Date.now()-last>3*864e5?'<button class="send" data-backup>Đã vài ngày chưa sao lưu · Sao lưu ngay</button>':'';
 }
 async function backup(){
-  const text=JSON.stringify(db), f=new File([text],'poteto-sao-luu-'+today+'.txt',{type:'text/plain'});
+  const text=JSON.stringify(db);
+  if(NATIVE)return NATIVE.save('poteto-sao-luu-'+today+'.json',text);
+  const f=new File([text],'poteto-sao-luu-'+today+'.txt',{type:'text/plain'});
   try{ if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});lsSet(BKKEY,Date.now());return render()} }
   catch(e){ if(e.name==='AbortError')return }
   download('poteto-sao-luu-'+today+'.json',text,'application/json');lsSet(BKKEY,Date.now());render();
@@ -215,14 +217,16 @@ function dataView(){
     <div class="row"><label class="filebtn">Khôi phục từ bản sao lưu<input type="file" accept=".json,.txt,application/json,text/plain" id="restore" hidden></label></div></section>
   <section class="card"><h2>Nối với bot poteto</h2><div class="sub">Nhập tên bot Telegram một lần. Sau đó màn chính có nút gửi số liệu; trong Telegram bấm <b>Bắt đầu</b> rồi <b>Lưu</b>.</div>
     <div class="row"><input type="text" id="botname" autocapitalize="off" autocorrect="off" value="${esc(ls(BOTKEY))}" placeholder="@tên_bot"></div></section>
-  <section class="card"><h2>Cập nhật</h2><div class="sub">Đang dùng bản ${VER}. Có bản mới thì app tự nạp khi mở lại; số liệu giữ nguyên.</div>
+  <section class="card"><h2>Cập nhật</h2><div class="sub">Đang dùng bản ${VER}. ${NATIVE?'Có bản mới thì app hỏi để tải và cài đè':'Có bản mới thì app tự nạp khi mở lại'}; số liệu giữ nguyên.</div>
     <div class="row"><button data-update>Kiểm tra bản mới</button></div></section>`;
 }
 function render(){
   el.innerHTML=[()=>sec?detail(sec):homeView(),progressView,planView,dataView][tab]();
   document.querySelectorAll('nav button').forEach((b,i)=>b.className=i===tab?'sel':'');
 }
+function nativeSaved(name){if(name.endsWith('.json')){lsSet(BKKEY,Date.now());render()}toast('Đã lưu tệp')}
 function download(name,text,type){
+  if(NATIVE)return NATIVE.save(name,text);
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 }
 function csv(){
@@ -286,6 +290,7 @@ el.addEventListener('change',e=>{
 document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{if(i===0){n=last;if(sec)return tab=0,goHome()}sec=null;tab=i;show()});
 render();
 async function update(ask){
+  if(NATIVE)return NATIVE.checkUpdate(!!ask);
   try{const v=(await(await fetch('index.html',{cache:'no-store'})).text()).match(/VER='(\d+)'/);
     if(v&&+v[1]>+VER)return location.reload();
     if(ask)toast('Đang là bản mới nhất')}
@@ -293,6 +298,7 @@ async function update(ask){
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(iso(new Date())!==today)location.reload();else update()});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(NATIVE)update();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 </script>
 </body>

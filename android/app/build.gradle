@@ -1,0 +1,32 @@
+plugins { id 'com.android.application' }
+
+// Số phiên bản lấy từ VER trong index.html (bản web và bản Android dùng chung).
+def webVer = (file('../../index.html').getText('UTF-8') =~ /VER='(\d+)'/)[0][1].toInteger()
+def code = project.hasProperty('verCode') ? project.verCode.toInteger() : webVer
+
+android {
+    namespace 'vn.poteto.app'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'vn.poteto.app'
+        minSdk 26
+        targetSdk 35
+        versionCode code
+        versionName code.toString()
+    }
+    signingConfigs {
+        release {
+            storeFile file(System.getenv('KEYSTORE_FILE') ?: 'none')
+            storePassword System.getenv('KEYSTORE_PASS')
+            keyAlias 'poteto'
+            keyPassword System.getenv('KEYSTORE_PASS')
+            storeType 'pkcs12'
+        }
+    }
+    buildTypes { release { signingConfig signingConfigs.release; minifyEnabled false } }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+    implementation 'androidx.core:core:1.15.0'
+}

@@ -1,0 +1,102 @@
+"""Bấm thử app trên máy ảo (chạy trên GitHub Actions)."""
+import os, re, subprocess, sys, time
+import xml.etree.ElementTree as ET
+
+PKG = 'vn.poteto.app'
+os.makedirs('shots', exist_ok=True)
+
+def adb(*a, check=True):
+    return subprocess.run(['adb', *a], check=check, capture_output=True, timeout=180).stdout
+
+def nodes():
+    adb('shell', 'uiautomator', 'dump', '/sdcard/u.xml', check=False)
+    x = adb('exec-out', 'cat', '/sdcard/u.xml', check=False)
+    try:
+        return list(ET.fromstring(x).iter('node'))
+    except ET.ParseError:
+        return []
+
+def label(n):
+    return (n.get('text') or '') + ' ' + (n.get('content-desc') or '')
+
+def find(pattern, wait=40):
+    end = time.time() + wait
+    while True:
+        ns = nodes()
+        for n in ns:
+            if re.search(pattern, label(n), re.I):
+                return n
+        for n in ns:  # hộp "không phản hồi" của máy ảo chậm
+            if n.get('text') == 'Wait':
+                tap_node(n)
+        if time.time() > end:
+            return None
+        time.sleep(2)
+
+def tap_node(n):
+    a, b, c, d = map(int, re.findall(r'\d+', n.get('bounds')))
+    adb('shell', 'input', 'tap', str((a + c) // 2), str((b + d) // 2))
+    time.sleep(2)
+
+def shot(name):
+    open(f'shots/{name}.png', 'wb').write(adb('exec-out', 'screencap', '-p'))
+
+def need(pattern, name, wait=40):
+    n = find(pattern, wait)
+    shot(name)
+    if n is None:
+        print('MÀN HÌNH:', [label(x) for x in nodes() if label(x).strip()])
+        sys.exit(f'FAIL {name}: không thấy {pattern!r}')
+    print('PASS', name)
+    return n
+
+def tap(pattern, name, wait=40):
+    tap_node(need(pattern, name, wait))
+
+def launch():
+    adb('shell', 'am', 'start', '-W', '-n', f'{PKG}/.MainActivity')
+
+def version():
+    return int(re.search(rb'versionCode=(\d+)', adb('shell', 'dumpsys', 'package', PKG)).group(1))
+
+def smoke():
+    adb('install', 'out/new.apk')
+    launch()
+    tap(r'\+250', '01-mo-app')
+    need(r'250 ml', '02-ghi-nuoc')
+    adb('install', '-r', 'out/next.apk')
+    launch()
+    need(r'250 ml', '03-cai-de-con-so-lieu')
+    tap(r'Dữ liệu', '04-tab-du-lieu')
+    tap(r'^Sao lưu ?$', '05-nut-sao-luu')
+    tap(r'^save ?$', '06-hop-luu-tep')
+    need(r'Sao lưu gần nhất: \d', '07-da-luu')
+    tap(r'Khôi phục', '08-nut-khoi-phuc')
+    tap(r'poteto-sao-luu', '09-chon-tep')
+    tap(r'^(OK|đồng ý) ?$', '10-xac-nhan')
+    need(r'250 ml', '11-khoi-phuc-xong')
+    tap(r'Checklist', '12-mo-muc')
+    adb('shell', 'input', 'keyevent', 'BACK')
+    time.sleep(2)
+    need(r'\+250', '13-nut-back')
+    adb('shell', 'svc', 'wifi', 'disable')
+    adb('shell', 'svc', 'data', 'disable')
+    adb('shell', 'am', 'force-stop', PKG)
+    launch()
+    need(r'250 ml', '14-mat-mang')
+
+def update(ver):
+    adb('install', 'out/old.apk')
+    adb('shell', 'appops', 'set', PKG, 'REQUEST_INSTALL_PACKAGES', 'allow')
+    launch()
+    tap(r'Tải và cài', '01-bao-co-ban-moi', 90)
+    tap(r'^(update|install) ?$', '02-man-cai-dat', 180)
+    for _ in range(60):
+        if version() == ver:
+            break
+        time.sleep(2)
+    shot('03-sau-cai')
+    assert version() == ver, f'phiên bản vẫn là {version()}'
+    print('PASS tự cập nhật lên', ver)
+
+update(int(sys.argv[2])) if sys.argv[1] == 'update' else smoke()
