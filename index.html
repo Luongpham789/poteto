@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Anrie</title>
+<title>poteto</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Anrie"><meta name="theme-color" content="#d97706">
+<meta name="apple-mobile-web-app-title" content="poteto"><meta name="theme-color" content="#d97706">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" media="print" onload="this.media='all'">
 <style>
@@ -126,18 +126,18 @@ function payload(){ // gói 1 ngày, tối đa 64 ký tự theo giới hạn c�
 function sendRow(){
   const bot=ls(BOTKEY), code=payload();
   if(!code)return '';
-  return bot?`<a class="send" target="_blank" rel="noopener" href="https://t.me/${encodeURIComponent(bot)}?start=${code}">Gửi ngày này sang bot Anrie</a>`
-    :'<button class="send" data-setup>Nối với bot Anrie</button>';
+  return bot?`<a class="send" target="_blank" rel="noopener" href="https://t.me/${encodeURIComponent(bot)}?start=${code}">Gửi ngày này sang bot poteto</a>`
+    :'<button class="send" data-setup>Nối với bot poteto</button>';
 }
 function backupHint(){
   const days=Object.keys(db).length, last=+ls(BKKEY)||0;
   return days>=3&&Date.now()-last>3*864e5?'<button class="send" data-backup>Đã vài ngày chưa sao lưu · Sao lưu ngay</button>':'';
 }
 async function backup(){
-  const text=JSON.stringify(db), f=new File([text],'anrie-sao-luu-'+today+'.txt',{type:'text/plain'});
+  const text=JSON.stringify(db), f=new File([text],'poteto-sao-luu-'+today+'.txt',{type:'text/plain'});
   try{ if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});lsSet(BKKEY,Date.now());return render()} }
   catch(e){ if(e.name==='AbortError')return }
-  download('anrie-sao-luu-'+today+'.json',text,'application/json');lsSet(BKKEY,Date.now());render();
+  download('poteto-sao-luu-'+today+'.json',text,'application/json');lsSet(BKKEY,Date.now());render();
 }
 function homeView(){
   const d=get(cur()), plan=P.days[n], nck=ITEMS.filter((_,i)=>ck(d,i)).length;
@@ -213,7 +213,7 @@ function dataView(){
     <div class="row"><button data-csv>Xuất bảng (Excel)</button><button data-backup>Sao lưu</button></div>
     <div class="sub">Sao lưu gần nhất: ${ls(BKKEY)?new Date(+ls(BKKEY)).toLocaleDateString('vi'):'chưa có'}</div>
     <div class="row"><label class="filebtn">Khôi phục từ bản sao lưu<input type="file" accept=".json,.txt,application/json,text/plain" id="restore" hidden></label></div></section>
-  <section class="card"><h2>Nối với bot Anrie</h2><div class="sub">Nhập tên bot Telegram một lần. Sau đó màn chính có nút gửi số liệu; trong Telegram bấm <b>Bắt đầu</b> rồi <b>Lưu</b>.</div>
+  <section class="card"><h2>Nối với bot poteto</h2><div class="sub">Nhập tên bot Telegram một lần. Sau đó màn chính có nút gửi số liệu; trong Telegram bấm <b>Bắt đầu</b> rồi <b>Lưu</b>.</div>
     <div class="row"><input type="text" id="botname" autocapitalize="off" autocorrect="off" value="${esc(ls(BOTKEY))}" placeholder="@tên_bot"></div></section>`;
 }
 function render(){
@@ -253,7 +253,7 @@ el.addEventListener('click',e=>{
   if('sample' in a){sample=!sample;return render()}
   if('alt' in a){alt++;return render()}
   if('setup' in a){tab=3;return show()}
-  if('csv' in a)return download('anrie.csv',csv(),'text/csv');
+  if('csv' in a)return download('poteto.csv',csv(),'text/csv');
   if('backup' in a)return backup();
   const k=cur(), old=db[k]?JSON.parse(JSON.stringify(db[k])):undefined, d=get(k);
   let msg='Đã ghi';
@@ -278,7 +278,7 @@ el.addEventListener('change',e=>{
     if(v&&!/^\w{5,32}$/.test(v))return toast('Tên bot chưa đúng');lsSet(BOTKEY,v);return toast(v?'Đã nối với @'+v:'Đã bỏ nối bot')}
   if(t.dataset.s){const d=day();d[t.dataset.s]=t.value;save();document.getElementById('slept').textContent=sleepText(d)}
   else if(t.id==='restore'&&t.files[0])t.files[0].text().then(s=>{const x=JSON.parse(s);if(!x||typeof x!=='object'||!Object.keys(x).every(k=>idx(k)>=0))throw 0;
-    if(confirm('Thay dữ liệu hiện tại bằng bản sao lưu?')){db=x;save();tab=0;sec=null;show()}}).catch(()=>alert('Tệp không đúng bản sao lưu Anrie'));
+    if(confirm('Thay dữ liệu hiện tại bằng bản sao lưu?')){db=x;save();tab=0;sec=null;show()}}).catch(()=>alert('Tệp không đúng bản sao lưu poteto'));
 });
 document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{if(i===0){n=last;if(sec)return tab=0,goHome()}sec=null;tab=i;show()});
 render();
