@@ -65,8 +65,12 @@ def version():
 def smoke():
     adb('install', 'out/new.apk')
     launch()
-    for _ in range(12):  # nút Bắt đầu nằm cuối màn chào
-        adb('shell', 'input', 'swipe', '1040', '1900', '1040', '400', '120')
+    need(r'Chào bạn', '00-chao', 90)  # đợi trang nạp xong rồi mới vuốt
+    for _ in range(15):  # nút Bắt đầu nằm cuối màn chào
+        if find(r'^Bắt đầu ?$', 0):
+            break
+        adb('shell', 'input', 'swipe', '1040', '1900', '1040', '600', '200')
+        time.sleep(1)
     tap(r'^Bắt đầu ?$', '00-man-chao')
     tap(r'\+250', '01-mo-app')
     need(r'250 ml', '02-ghi-nuoc')
