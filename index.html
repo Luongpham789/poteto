@@ -8,49 +8,68 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Anrie"><meta name="theme-color" content="#2a78d6">
+<meta name="apple-mobile-web-app-title" content="Anrie"><meta name="theme-color" content="#d97706">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" media="print" onload="this.media='all'">
 <style>
-:root{--bg:#f3f4f2;--card:#fcfcfb;--ink:#1c1c1a;--sub:#66655f;--line:#e4e3de;--blue:#2a78d6;--track:#e6eef8;--on:#0f7a4d;--onbg:#e2f3ea}
-@media(prefers-color-scheme:dark){:root{--bg:#111110;--card:#1a1a19;--ink:#f1f0ec;--sub:#a5a49d;--line:#2e2e2b;--blue:#3987e5;--track:#1f2c3d;--on:#5fd39b;--onbg:#15301f}}
+:root{--bg:#fffbeb;--card:#fff;--ink:#0f172a;--sub:#475569;--line:#f3e3cf;--amber:#d97706;--amber-ink:#92500a;--amber-soft:#fef0d5;--blue:#2a78d6;--track:#e3eefb;--on:#047857;--onbg:#d9f5e8;--shade:0 6px 16px rgba(146,80,10,.10),inset 0 -3px 0 rgba(146,80,10,.07)}
+@media(prefers-color-scheme:dark){:root{--bg:#14110c;--card:#201b14;--ink:#f8f5ee;--sub:#bdb4a4;--line:#3a3125;--amber:#f59e0b;--amber-ink:#fbbf24;--amber-soft:#33260f;--blue:#4c9aee;--track:#1d2d44;--on:#6ee7b7;--onbg:#123526;--shade:0 6px 16px rgba(0,0,0,.35),inset 0 -3px 0 rgba(0,0,0,.25)}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,"Segoe UI",sans-serif}
-main{max-width:430px;margin:0 auto;padding:14px 14px 90px}
-h1{font-size:22px;margin:4px 0 0}.sub{color:var(--sub);font-size:13px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}
-h2{font-size:15px;margin:0 0 10px;display:flex;justify-content:space-between;gap:8px}
-h2 span{color:var(--sub);font-weight:400}
-.ring{display:flex;align-items:center;gap:14px}
-.ring svg{flex:none}.big{font-size:26px;font-weight:700}
-button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:48px;padding:8px 10px;cursor:pointer;touch-action:manipulation}
-button:active{transform:scale(.96)}
-.row{display:flex;gap:8px;margin-top:10px}.row>*{flex:1}
-.meals{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.meals button{text-align:left}.meals small{display:block;color:var(--sub);font-size:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,"Segoe UI",sans-serif}
+main{max-width:430px;margin:0 auto;padding:14px 14px calc(96px + env(safe-area-inset-bottom))}
+h1{font-size:26px;font-weight:800;margin:4px 0 0;line-height:1.2}.sub{color:var(--sub);font-size:14px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;box-shadow:var(--shade);padding:16px;margin-top:14px;scroll-margin-top:8px}
+h2{font-size:17px;font-weight:800;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+h2 span{margin-left:auto;color:var(--sub);font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
+.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h2 .i{color:var(--amber)}
+.ring{display:flex;align-items:center;gap:16px}.ring svg{flex:none}.big{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
+button,.filebtn{font:inherit;font-weight:700;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:16px;min-height:48px;padding:8px 10px;cursor:pointer;touch-action:manipulation;box-shadow:var(--shade);transition:transform .15s ease-out,background-color .2s}
+button:active{transform:scale(.96)}button:disabled{opacity:.3}
+button:focus-visible,input:focus-visible,.filebtn:focus-within{outline:3px solid var(--amber);outline-offset:2px}
+.row{display:flex;gap:8px;margin-top:10px}.row>*{flex:1;min-width:0}
+.row button[data-w],.row button[data-c]{background:var(--amber-soft);color:var(--amber-ink)}
 button.on{background:var(--onbg);border-color:var(--on);color:var(--on)}button.on small{color:var(--on)}
-ul{list-style:none;margin:0;padding:0}
-li{border-top:1px solid var(--line)}
-li button{width:100%;border:0;border-radius:0;background:none;text-align:left;display:flex;gap:10px;align-items:center}
-li .box{width:24px;height:24px;border:2px solid var(--line);border-radius:7px;flex:none;text-align:center;line-height:20px}
-li button.on{background:none}li button.on .box{border-color:var(--on);background:var(--onbg)}
-li p{margin:0 0 8px 34px;color:var(--sub);font-size:13px}
-input[type=time]{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:48px;padding:0 8px}
-.chart{display:flex;gap:2px;align-items:flex-end;height:120px;border-bottom:1px solid var(--line);margin-top:8px}
+.head{display:flex;align-items:center;justify-content:space-between;text-align:center}.head button{width:48px;display:grid;place-items:center;padding:0}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.tiles button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:20px}
+.tiles .i{color:var(--amber)}.tiles b{font-size:19px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}.tiles small{color:var(--sub);font-size:12px;font-weight:600}
+.meal{margin-bottom:12px}.meal button{width:100%;text-align:left}.meal small{display:block;color:var(--sub);font-size:13px;font-weight:600}
+input{font:inherit;width:100%;min-width:0;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:14px;min-height:48px;padding:0 12px}
+.meal input{margin-top:6px}
+ul{list-style:none;margin:8px 0 0;padding:0}li{border-top:1px solid var(--line)}
+li button{width:100%;border:0;box-shadow:none;border-radius:12px;background:none;text-align:left;display:flex;gap:12px;align-items:center;font-weight:600;padding-left:2px}
+li .box{width:28px;height:28px;border:2px solid var(--line);border-radius:10px;flex:none;display:grid;place-items:center;font-size:14px;font-weight:800;background:var(--bg)}
+li button.on{background:none;color:var(--ink)}li button.on .box{border-color:var(--on);background:var(--onbg);color:var(--on)}
+li p{margin:0 0 10px 42px;color:var(--sub);font-size:14px}
+.filebtn{display:block;text-align:center;padding:12px}
+.chart{display:flex;gap:2px;align-items:flex-end;height:120px;border-bottom:1px solid var(--line)}
 .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11px;color:var(--sub)}
-.bar{width:24px;max-width:70%;background:var(--blue);border-radius:4px 4px 0 0}
+.bar{width:24px;max-width:70%;background:var(--amber);border-radius:4px 4px 0 0}
 .axis{display:flex;gap:2px;font-size:11px;color:var(--sub);text-align:center;margin-top:4px}.axis span{flex:1}
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 10px calc(6px + env(safe-area-inset-bottom))}
-nav button{flex:1;max-width:205px;border:0;background:none;color:var(--sub)}nav button.sel{color:var(--blue);font-weight:700}
-.note{font-size:12px;color:var(--sub);text-align:center;margin-top:14px}
-.head{display:flex;align-items:center;justify-content:space-between;text-align:center}.head button{width:48px;font-size:24px}button:disabled{opacity:.3}
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.tiles button{padding:8px 4px}.tiles b{display:block;font-size:17px}.tiles small{color:var(--sub);font-size:12px}
-.card{scroll-margin-top:8px}.meal{margin-bottom:10px}.meal button{width:100%;text-align:left}.meal small{display:block;color:var(--sub);font-size:12px}
-input[type=text],input[type=number]{width:100%;min-width:0;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:48px;padding:0 10px}
-.meal input{margin-top:4px}.filebtn{display:block;text-align:center;border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer}
+nav{position:fixed;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));max-width:410px;margin:0 auto;background:var(--card);border:2px solid var(--line);border-radius:24px;box-shadow:var(--shade);display:flex;padding:4px}
+nav button{flex:1;border:0;box-shadow:none;background:none;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;padding:6px 2px;border-radius:18px}
+nav button.sel{background:var(--amber-soft);color:var(--amber-ink)}
+.note{font-size:13px;color:var(--sub);text-align:center;margin-top:16px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}button:active{transform:none}}
+.item{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 8px;background:var(--card);border:2px solid var(--line);border-radius:20px;box-shadow:var(--shade);padding:6px 8px;margin-top:8px}
+.item button{box-shadow:none}.open{border:0;background:none;display:flex;align-items:center;gap:12px;text-align:left;min-width:0;padding:4px 6px}
+.open .i{color:var(--amber);width:26px;height:26px}.open span{min-width:0}.open b{display:block;font-size:19px;font-weight:800;line-height:1.25}.open small{display:block;color:var(--sub);font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quick{min-width:64px;background:var(--amber-soft);color:var(--amber-ink);font-size:17px}.quick.on{background:var(--onbg);color:var(--on)}.quick.ghost{background:none;border-color:transparent;display:grid;place-items:center}
+.chips{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:4px}.chips button{min-height:44px;padding:4px;font-size:14px}
+.meter{grid-column:1/-1;display:block;height:5px;border-radius:4px;background:var(--track);margin:4px 6px 2px;overflow:hidden}.meter i{display:block;height:100%;background:var(--blue)}
+.top{display:flex;align-items:center;gap:12px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:1}.top h1{margin:0;font-size:22px}.top button{display:flex;align-items:center;gap:4px;padding-right:14px}
+.pager button{display:flex;align-items:center;justify-content:center;gap:4px}
+.past{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--amber-soft);color:var(--amber-ink);border-radius:14px;padding:6px 6px 6px 14px;margin-top:8px;font-weight:800}
+.past button{min-height:40px;box-shadow:none}
+#toast{position:fixed;left:14px;right:14px;bottom:calc(92px + env(safe-area-inset-bottom));max-width:400px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--ink);color:var(--bg);border-radius:16px;padding:6px 6px 6px 16px;font-weight:700;z-index:2}
+#toast[hidden]{display:none}#toast button{background:none;color:inherit;border-color:transparent;box-shadow:none;text-decoration:underline;min-height:44px}
 </style>
 </head>
 <body>
 <main id="app"></main>
-<nav><button class="sel">Hôm nay</button><button>Tiến độ</button><button>Lịch 30</button><button>Dữ liệu</button></nav>
+<div id="toast" role="status" hidden><span></span><button id="undo">Hoàn tác</button></div>
+<nav><button class="sel"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Hôm nay</button><button><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Tiến độ</button><button><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5"/></svg>Lịch 30</button><button><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Dữ liệu</button></nav>
 <script>window.PLAN={"days": [{"d": "2026-12-23", "rest": false, "title": "A · Thân trên", "hiep": "Tuần 1: 1–2 hiệp mỗi bài · 15–20 phút", "items": [["Chống đẩy", "8–10", "Hai tay rộng hơn vai, thân thẳng từ đầu đến gót; hạ ngực gần sàn rồi đẩy lên, thở ra khi đẩy."], ["Chống đẩy tay hẹp", "6–8", "Hai tay hẹp hơn vai, khuỷu sát thân khi hạ, thân thẳng."], ["Nằm sấp nâng tay W", "10", "Nằm sấp, hai tay tạo chữ W, nâng tay và ngực nhẹ khỏi sàn rồi hạ chậm."], ["Trượt tay tường", "12", "Đứng cách tường một bước, trượt hai tay lên xuống chậm, thân thẳng."]]}, {"d": "2026-12-24", "rest": false, "title": "D · Cardio nhẹ", "hiep": "Tuần 1: 1–2 hiệp mỗi bài · 15–20 phút", "items": [["Đi tại chỗ", "", "Đi tại chỗ, khuỷu tay gập nhẹ, thở đều, giữ nhịp nhẹ nhàng."], ["Bước ngang", "", "Bước sang ngang hai bước rồi về, hai tay đưa nhẹ theo."], ["Nâng đùi nhẹ", "", "Nâng đùi lên ngang hông, đổi chân đều, không nghiêng người."], ["Đấm gió nhẹ", "", "Đấm tay về phía trước nhẹ nhàng, xoay nhẹ thân, thả lỏng vai."], ["Thả lỏng", "", "Giữ nhịp chậm, thở sâu, thả lỏng toàn thân."]]}, {"d": "2026-12-25", "rest": false, "title": "B · Chân/mông", "hiep": "Tuần 1: 1–2 hiệp mỗi bài · 15–20 phút", "items": [["Squat", "12", "Chân rộng bằng vai, hạ mông như ngồi ghế, đầu gối hướng theo mũi chân."], ["Chùng chân sau", "8 mỗi bên", "Bước một chân ra sau, hạ người thẳng xuống rồi đứng lên; đổi bên."], ["Nâng mông", "12", "Nằm ngửa gập gối, nâng mông lên siết nhẹ rồi hạ chậm."], ["Nhón gót", "15", "Đứng nhón gót lên, giữ một nhịp rồi hạ chậm."], ["Tựa tường", "20 giây", "Ngồi tựa tường như ghế vô hình, lưng và đùi áp tường, thở đều."]]}, {"d": "2026-12-26", "rest": true, "title": "Nghỉ đúng lịch", "hiep": "—", "items": []}, {"d": "2026-12-27", "rest": false, "title": "C · Toàn thân", "hiep": "Tuần 1: 1–2 hiệp mỗi bài · 15–20 phút", "items": [["Chống đẩy", "8", "Hai tay rộng hơn vai, thân thẳng từ đầu đến gót; hạ ngực gần sàn rồi đẩy lên, thở ra khi đẩy."], ["Squat", "12", "Chân rộng bằng vai, hạ mông như ngồi ghế, đầu gối hướng theo mũi chân."], ["Nâng mông", "12", "Nằm ngửa gập gối, nâng mông lên siết nhẹ rồi hạ chậm."], ["Bird dog", "8 mỗi bên", "Chống tay và gối, giơ tay phải + chân trái, giữ ngắn rồi đổi bên."], ["Bước dang tay chân", "30 giây", "Đứng, bước sang ngang kết hợp dang hai tay rồi thu về."]]}, {"d": "2026-12-28", "rest": false, "title": "D · Cardio nhẹ", "hiep": "Tuần 1: 1–2 hiệp mỗi bài · 15–20 phút", "items": [["Đi tại chỗ", "", "Đi tại chỗ, khuỷu tay gập nhẹ, thở đều, giữ nhịp nhẹ nhàng."], ["Bước ngang", "", "Bước sang ngang hai bước rồi về, hai tay đưa nhẹ theo."], ["Nâng đùi nhẹ", "", "Nâng đùi lên ngang hông, đổi chân đều, không nghiêng người."], ["Đấm gió nhẹ", "", "Đấm tay về phía trước nhẹ nhàng, xoay nhẹ thân, thả lỏng vai."], ["Thả lỏng", "", "Giữ nhịp chậm, thở sâu, thả lỏng toàn thân."]]}, {"d": "2026-12-29", "rest": true, "title": "Nghỉ đúng lịch", "hiep": "—", "items": []}, {"d": "2026-12-30", "rest": false, "title": "A · Thân trên", "hiep": "Từ tuần 2: tối đa 2–3 hiệp · 20–30 phút nếu thấy khỏe", "items": [["Chống đẩy", "8–10", "Hai tay rộng hơn vai, thân thẳng từ đầu đến gót; hạ ngực gần sàn rồi đẩy lên, thở ra khi đẩy."], ["Chống đẩy tay hẹp", "6–8", "Hai tay hẹp hơn vai, khuỷu sát thân khi hạ, thân thẳng."], ["Nằm sấp nâng tay W", "10", "Nằm sấp, hai tay tạo chữ W, nâng tay và ngực nhẹ khỏi sàn rồi hạ chậm."], ["Trượt tay tường", "12", "Đứng cách tường một bước, trượt hai tay lên xuống chậm, thân thẳng."]]}, {"d": "2026-12-31", "rest": false, "title": "D · Cardio nhẹ", "hiep": "Từ tuần 2: tối đa 2–3 hiệp · 20–30 phút nếu thấy khỏe", "items": [["Đi tại chỗ", "", "Đi tại chỗ, khuỷu tay gập nhẹ, thở đều, giữ nhịp nhẹ nhàng."], ["Bước ngang", "", "Bước sang ngang hai bước rồi về, hai tay đưa nhẹ theo."], ["Nâng đùi nhẹ", "", "Nâng đùi lên ngang hông, đổi chân đều, không nghiêng người."], ["Đấm gió nhẹ", "", "Đấm tay về phía trước nhẹ nhàng, xoay nhẹ thân, thả lỏng vai."], ["Thả lỏng", "", "Giữ nhịp chậm, thở sâu, thả lỏng toàn thân."]]}, {"d": "2027-01-01", "rest": false, "title": "B · Chân/mông", "hiep": "Từ tuần 2: tối đa 2–3 hiệp · 20–30 phút nếu thấy khỏe", "items": [["Squat", "12", "Chân rộng bằng vai, hạ mông như ngồi ghế, đầu gối hướng theo mũi chân."], ["Chùng chân sau", "8 mỗi bên", "Bước một chân ra sau, hạ người thẳng xuống rồi đứng lên; đổi bên."], ["Nâng mông", "12", "Nằm ngửa gập gối, nâng mông lên siết nhẹ rồi hạ chậm."], ["Nhón gót", "15", "Đứng nhón gót lên, giữ một nhịp rồi hạ chậm."], ["Tựa tường", "20 giây", "Ngồi tựa tường như ghế vô hình, lưng và đùi áp tường, thở đều."]]}, {"d": "2027-01-02", "rest": true, "title": "Nghỉ đúng lịch", "hiep": "—", "items": []}, {"d": "2027-01-03", "rest": false, "title": "C · Toàn thân", "hiep": "Từ tuần 2: tối đa 2–3 hiệp · 20–30 phút nếu thấy khỏe", "items": [["Chống đẩy", "8", "Hai tay rộng hơn vai, thân thẳng từ đầu đến gót; hạ ngực gần sàn rồi đẩy lên, thở ra khi đẩy."], ["Squat", "12", "Chân rộng bằng vai, hạ mông như ngồi ghế, đầu gối hướng theo mũi chân."], ["Nâng mông", "12", "Nằm ngửa gập gối, nâng mông lên siết nhẹ rồi hạ chậm."], ["Bird dog", "8 mỗi bên", "Chống tay và gối, giơ tay phải + chân trái, giữ ngắn rồi đổi bên."], ["Bước dang tay chân", "30 giây", "Đứng, bước sang ngang kết hợp dang hai tay rồi thu về."]]}, {"d": "2027-01-04", "rest": false, "title": "D · Cardio nhẹ", "hiep": "Từ tuần 2: tối đa 2–3 hiệp · 20–30 phút nếu thấy khỏe", "items": [["Đi tại chỗ", "", "Đi tại chỗ, khuỷu tay gập nhẹ, thở đều, giữ nhịp nhẹ nhàng."], ["Bước ngang", "", "Bước sang ngang hai bước rồi về, hai tay đưa nhẹ theo."], ["Nâng đùi nhẹ", "", "Nâng đùi lên ngang hông, đổi chân đều, không nghiêng người."], ["Đấm gió nhẹ", "", "Đấm tay về phía trước nhẹ nhàng, xoay nhẹ thân, thả lỏng vai."], ["Thả lỏng", "", "Giữ nhịp chậm, thở sâu, thả lỏng toàn thân."]]}, {"d": "2027-01-05", "rest": true, "title": "Nghỉ đúng lịch", "hiep": "—", "items": []}, {"d": "2027-01-06", "rest": false, "title": "A · Thân trên", "hiep": "Từ tuần 2: tối đa 2–3 hiệp · 20–30 phút nếu thấy khỏe", "items": [["Chống đẩy", "8–10", "Hai tay rộng hơn vai, thân thẳng từ đầu đến gót; hạ ngực gần sàn rồi đẩy lên, thở ra khi đẩy."], ["Chống đẩy tay hẹp", "6–8", "Hai tay hẹp hơn vai, khuỷu sát thân khi hạ, thân thẳng."], ["Nằm sấp nâng tay W", "10", "Nằm sấp, hai tay tạo chữ W, nâng tay và ngực nhẹ khỏi sàn rồi hạ chậm."], ["Trượt tay tường", "12", "Đứng cách tường một bước, trượt hai tay lên xuống chậm, thân thẳng."]]}, {"d": "2027-01-07", "rest": false, "title": "D · Cardio nhẹ", "hiep": "Từ tuần 2: tối đa 2–3 hiệp · 20–30 phút nếu thấy khỏe", "items": [["Đi tại chỗ", "", "Đi tại chỗ, khuỷu tay gập nhẹ, thở đều, giữ nhịp nhẹ nhàng."], ["Bước ngang", "", "Bước sang ngang hai bước rồi về, hai tay đưa nhẹ theo."], ["Nâng đùi nhẹ", "", "Nâng đùi lên ngang hông, đổi chân đều, không nghiêng người."], ["Đấm gió nhẹ", "", "Đấm tay về phía trước nhẹ nhàng, xoay nhẹ thân, thả lỏng vai."], ["Thả lỏng", "", "Giữ nhịp chậm, thở sâu, thả lỏng toàn thân."]]}, {"d": "2027-01-08", "rest": false, "title": "B · Chân/mông", "hiep": "Từ tuần 2: tối đa 2–3 hiệp · 20–30 phút nếu thấy khỏe", "items": [["Squat", "12", "Chân rộng bằng vai, hạ mông như ngồi ghế, đầu gối hướng theo mũi chân."], ["Chùng chân sau", "8 mỗi bên", "Bước một chân ra sau, hạ người thẳng xuống rồi đứng lên; đổi bên."], ["Nâng mông", "12", "Nằm ngửa gập gối, nâng mông lên siết nhẹ rồi hạ chậm."], ["Nhón gót", "15", "Đứng nhón gót lên, giữ một nhịp rồi hạ chậm."], ["Tựa tường", "20 giây", "Ngồi tựa tường như ghế vô hình, lưng và đùi áp tường, thở đều."]]}, {"d": "2027-01-09", "rest": true, "title": "Nghỉ đúng lịch", "hiep": "—", "items": []}, {"d": "2027-01-10", "rest": false, "title": "C · Toàn thân", "hiep": "Từ tuần 2: tối đa 2–3 hiệp · 20–30 phút nếu thấy khỏe", "items": [["Chống đẩy", "8", "Hai tay rộng hơn vai, thân thẳng từ đầu đến gót; hạ ngực gần sàn rồi đẩy lên, thở ra khi đẩy."], ["Squat", "12", "Chân rộng bằng vai, hạ mông như ngồi ghế, đầu gối hướng theo mũi chân."], ["Nâng mông", "12", "Nằm ngửa gập gối, nâng mông lên siết nhẹ rồi hạ chậm."], ["Bird dog", "8 mỗi bên", "Chống tay và gối, giơ tay phải + chân trái, giữ ngắn rồi đổi bên."], ["Bước dang tay chân", "30 giây", "Đứng, bước sang ngang kết hợp dang hai tay rồi thu về."]]}, {"d": "2027-01-11", "rest": false, "title": "D · Cardio nhẹ", "hiep": "Từ tuần 2: tối đa 2–3 hiệp · 20–30 phút nếu thấy khỏe", "items": [["Đi tại chỗ", "", "Đi tại chỗ, khuỷu tay gập nhẹ, thở đều, giữ nhịp nhẹ nhàng."], ["Bước ngang", "", "Bước sang ngang hai bước rồi về, hai tay đưa nhẹ theo."], ["Nâng đùi nhẹ", "", "Nâng đùi lên ngang hông, đổi chân đều, không nghiêng người."], ["Đấm gió nhẹ", "", "Đấm tay về phía trước nhẹ nhàng, xoay nhẹ thân, thả lỏng vai."], ["Thả lỏng", "", "Giữ nhịp chậm, thở sâu, thả lỏng toàn thân."]]}, {"d": "2027-01-12", "rest": true, "title": "Nghỉ đúng lịch", "hiep": "—", "items": []}, {"d": "2027-01-13", "rest": false, "title": "A · Thân trên", "hiep": "Từ tuần 2: tối đa 2–3 hiệp · 20–30 phút nếu thấy khỏe", "items": [["Chống đẩy", "8–10", "Hai tay rộng hơn vai, thân thẳng từ đầu đến gót; hạ ngực gần sàn rồi đẩy lên, thở ra khi đẩy."], ["Chống đẩy tay hẹp", "6–8", "Hai tay hẹp hơn vai, khuỷu sát thân khi hạ, thân thẳng."], ["Nằm sấp nâng tay W", "10", "Nằm sấp, hai tay tạo chữ W, nâng tay và ngực nhẹ khỏi sàn rồi hạ chậm."], ["Trượt tay tường", "12", "Đứng cách tường một bước, trượt hai tay lên xuống chậm, thân thẳng."]]}, {"d": "2027-01-14", "rest": false, "title": "D · Cardio nhẹ", "hiep": "Từ tuần 2: tối đa 2–3 hiệp · 20–30 phút nếu thấy khỏe", "items": [["Đi tại chỗ", "", "Đi tại chỗ, khuỷu tay gập nhẹ, thở đều, giữ nhịp nhẹ nhàng."], ["Bước ngang", "", "Bước sang ngang hai bước rồi về, hai tay đưa nhẹ theo."], ["Nâng đùi nhẹ", "", "Nâng đùi lên ngang hông, đổi chân đều, không nghiêng người."], ["Đấm gió nhẹ", "", "Đấm tay về phía trước nhẹ nhàng, xoay nhẹ thân, thả lỏng vai."], ["Thả lỏng", "", "Giữ nhịp chậm, thở sâu, thả lỏng toàn thân."]]}, {"d": "2027-01-15", "rest": false, "title": "B · Chân/mông", "hiep": "Từ tuần 2: tối đa 2–3 hiệp · 20–30 phút nếu thấy khỏe", "items": [["Squat", "12", "Chân rộng bằng vai, hạ mông như ngồi ghế, đầu gối hướng theo mũi chân."], ["Chùng chân sau", "8 mỗi bên", "Bước một chân ra sau, hạ người thẳng xuống rồi đứng lên; đổi bên."], ["Nâng mông", "12", "Nằm ngửa gập gối, nâng mông lên siết nhẹ rồi hạ chậm."], ["Nhón gót", "15", "Đứng nhón gót lên, giữ một nhịp rồi hạ chậm."], ["Tựa tường", "20 giây", "Ngồi tựa tường như ghế vô hình, lưng và đùi áp tường, thở đều."]]}, {"d": "2027-01-16", "rest": true, "title": "Nghỉ đúng lịch", "hiep": "—", "items": []}, {"d": "2027-01-17", "rest": false, "title": "C · Toàn thân", "hiep": "Từ tuần 2: tối đa 2–3 hiệp · 20–30 phút nếu thấy khỏe", "items": [["Chống đẩy", "8", "Hai tay rộng hơn vai, thân thẳng từ đầu đến gót; hạ ngực gần sàn rồi đẩy lên, thở ra khi đẩy."], ["Squat", "12", "Chân rộng bằng vai, hạ mông như ngồi ghế, đầu gối hướng theo mũi chân."], ["Nâng mông", "12", "Nằm ngửa gập gối, nâng mông lên siết nhẹ rồi hạ chậm."], ["Bird dog", "8 mỗi bên", "Chống tay và gối, giơ tay phải + chân trái, giữ ngắn rồi đổi bên."], ["Bước dang tay chân", "30 giây", "Đứng, bước sang ngang kết hợp dang hai tay rồi thu về."]]}, {"d": "2027-01-18", "rest": false, "title": "D · Cardio nhẹ", "hiep": "Từ tuần 2: tối đa 2–3 hiệp · 20–30 phút nếu thấy khỏe", "items": [["Đi tại chỗ", "", "Đi tại chỗ, khuỷu tay gập nhẹ, thở đều, giữ nhịp nhẹ nhàng."], ["Bước ngang", "", "Bước sang ngang hai bước rồi về, hai tay đưa nhẹ theo."], ["Nâng đùi nhẹ", "", "Nâng đùi lên ngang hông, đổi chân đều, không nghiêng người."], ["Đấm gió nhẹ", "", "Đấm tay về phía trước nhẹ nhàng, xoay nhẹ thân, thả lỏng vai."], ["Thả lỏng", "", "Giữ nhịp chậm, thở sâu, thả lỏng toàn thân."]]}, {"d": "2027-01-19", "rest": true, "title": "Nghỉ đúng lịch", "hiep": "—", "items": []}, {"d": "2027-01-20", "rest": false, "title": "A nhẹ · Thân trên (nhịp nhẹ)", "hiep": "Nhẹ — 1 hiệp, tùy sức", "items": [["Chống đẩy", "8–10", "Hai tay rộng hơn vai, thân thẳng từ đầu đến gót; hạ ngực gần sàn rồi đẩy lên, thở ra khi đẩy."], ["Chống đẩy tay hẹp", "6–8", "Hai tay hẹp hơn vai, khuỷu sát thân khi hạ, thân thẳng."], ["Nằm sấp nâng tay W", "10", "Nằm sấp, hai tay tạo chữ W, nâng tay và ngực nhẹ khỏi sàn rồi hạ chậm."], ["Trượt tay tường", "12", "Đứng cách tường một bước, trượt hai tay lên xuống chậm, thân thẳng."]]}, {"d": "2027-01-21", "rest": true, "title": "Tổng kết & phục hồi", "hiep": "—", "items": []}], "meals": [{"sang": ["Bánh mì trứng + sữa", "Phở bò (bát nhỏ)", "Xôi gà hoặc xôi đậu", "Sữa chua + trái cây + 1 nắm hạt"], "trua": ["Cơm văn phòng: cơm + 1 món mặn + 1 rau", "Cơm tấm (xin thêm rau)", "Bún thịt nướng · bún cá", "Bánh mì + sữa khi bận"], "toi": ["Cơm + cá hấp + rau luộc + canh", "Cơm + thịt nạc xào + rau", "Bún/phở thanh vị (bát vừa)", "Đậu hũ sốt + rau xào"], "phu": ["Sữa chua", "Trái cây (chuối, cam, táo…)", "1 nắm hạt (hạnh nhân, óc chó, hướng dương)", "Trứng luộc · sữa không đường"]}, {"sang": ["Bánh cuốn + chả (phần vừa)", "Hủ tiếu", "Bánh mì thịt + sữa", "Trứng ốp + bánh mì + trái cây"], "trua": ["Cơm văn phòng: cơm + cá/sườn + rau xào", "Bún bò (bát vừa)", "Phở gà", "Cơm gà (xin thêm rau, bớt da)"], "toi": ["Cơm + gà luộc/hấp + rau xào", "Canh rau + cá kho (phần vừa)", "Bún cá thanh vị", "Cơm + đậu hũ + rau"], "phu": ["Sữa không đường", "Chuối hoặc cam", "1 hũ sữa chua + trái cây", "Hạt hướng dương"]}, {"sang": ["Sandwich trứng hoặc bánh mì kẹp thịt + sữa", "Bún riêu (bát nhỏ)", "Cháo thịt bằm + trứng", "Sữa chua + chuối"], "trua": ["Cơm suất: 1 món mặn + 2 rau", "Bún chả", "Cơm chiên + rau (phần vừa)", "Bánh mì chả + trái cây"], "toi": ["Cơm + tôm/cá hấp + canh rau", "Miến gà (bát vừa) + rau", "Cơm + thịt bò xào rau", "Cháo cá + rau thơm"], "phu": ["Trái cây theo mùa", "Sữa chua", "2 quả trứng luộc", "Đậu nành nóng"]}]};</script>
 <script>
 const P=window.PLAN, KEY='anrie-mau-v1';
@@ -61,7 +80,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'
 const today=iso(new Date());
 const idx=s=>P.days.findIndex(x=>x.d===s);
 const last=today<P.days[0].d?0:(idx(today)<0?29:idx(today));
-let n=last, tab=0, alt=0, sample=false;
+let n=last, tab=0, alt=0, sample=false, sec=null;
 const blank=()=>({water:0,cigs:null,meals:{},food:{},ex:{},ck:{},done:false,bed:'',wake:''});
 const get=k=>Object.assign(blank(),db[k]);
 const cur=()=>P.days[n].d;
@@ -72,6 +91,12 @@ const SLOTS=[['sang','Sáng'],['trua','Trưa'],['toi','Tối'],['phu','Bữa ph�
 const ITEMS=["Ăn sáng","Ăn trưa","Ăn tối","Rau/trái cây","Thay nước ngọt","Đủ nước theo nhu cầu","Hạn chế mì/snack đêm","Vận động trong giờ làm","Hoàn thành buổi tập / nghỉ đúng lịch","Giờ ngủ đêm trước"];
 const MARK={co:['✓','Đã làm'],chua:['✕','Chưa làm'],kad:['–','Không áp dụng']};
 const el=document.getElementById('app');
+const PATHS={water:'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z',gym:'M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12',
+eat:'M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-2 1-3 4-3 7s1 4 3 4',smoke:'M3 16h14v4H3zM20 16v4M16 4c0 3 4 3 4 7M12 8c0 2 3 2 3 5',
+sleep:'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z',check:'M9 11l3 3 8-8M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h10',
+home:'M3 11l9-8 9 8M5 10v10h14V10',chart:'M4 20V10M10 20V4M16 20v-7M22 20H2',cal:'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5',
+data:'M12 3v12M7 10l5 5 5-5M5 21h14',prev:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${PATHS[n]}"/></svg>`;
 const hours=d=>{if(!d.bed||!d.wake)return null;const m=s=>+s.slice(0,2)*60+ +s.slice(3);return((m(d.wake)-m(d.bed)+1440)%1440)/60};
 const num=x=>x.toLocaleString('vi');
 const meals=d=>SLOTS.filter(([k])=>d.meals[k]).length;
@@ -81,37 +106,53 @@ function ck(d,i){ // mục tự suy từ bữa ăn / buổi tập nếu chưa ch
   if(i===8&&d.done)return 'co';
   return '';
 }
-function todayView(){
-  const d=get(cur()), plan=P.days[n], set=P.meals[(n+alt)%P.meals.length], r=34, c=2*Math.PI*r, f=Math.min(1,d.water/GOAL), h=hours(d);
-  const nck=ITEMS.filter((_,i)=>ck(d,i)).length;
-  const tile=(id,ic,v,l)=>`<button data-go="${id}"><b>${ic} ${v}</b><small>${l}</small></button>`;
-  return `<div class="head"><button data-day="-1" aria-label="Ngày trước" ${n?'':'disabled'}>‹</button>
+const NAMES={water:'Nước',gym:'Bài tập',eat:'Bữa ăn',smoke:'Thuốc lá',sleep:'Giấc ngủ',check:'Checklist'};
+const IDS=Object.keys(NAMES);
+const sleepText=d=>{const h=hours(d);return h===null?'Chưa ghi':num(Math.round(h*10)/10)+' giờ'};
+const past=()=>cur()===today?'':`<div class="past">Đang ghi ngày ${dm(cur())}<button data-today>Về ${today>P.days[29].d?'ngày cuối':'hôm nay'}</button></div>`;
+function homeView(){
+  const d=get(cur()), plan=P.days[n], nck=ITEMS.filter((_,i)=>ck(d,i)).length;
+  const row=(id,value,label,quick,extra='')=>`<section class="item"><button class="open" data-sec="${id}">${ic(id)}<span><b>${value}</b><small>${label}</small></span></button>${quick}${extra}</section>`;
+  const go=id=>`<button class="quick ghost" data-sec="${id}" aria-label="Mở ${NAMES[id]}">${ic('next')}</button>`;
+  return `<div class="head"><button data-day="-1" aria-label="Ngày trước" ${n?'':'disabled'}>${ic('prev')}</button>
   <div><h1>${cur()===today?'Hôm nay':dm(cur())}</h1><div class="sub">Ngày ${n+1}/30 · ${dm(cur())}</div></div>
-  <button data-day="1" aria-label="Ngày sau" ${n<last?'':'disabled'}>›</button></div>
-  <div class="tiles">${tile('water','💧',num(d.water),'ml nước')}${tile('gym','💪',d.done?'✓':(plan.rest?'Nghỉ':'—'),'bài tập')}${tile('eat','🍱',meals(d)+'/4','bữa ăn')}${tile('smoke','🚬',d.cigs===null?'—':d.cigs,'điếu')}${tile('sleep','😴',h===null?'—':num(Math.round(h*10)/10),'giờ ngủ')}${tile('check','✅',nck+'/10','checklist')}</div>
-  <section class="card" id="water"><h2>Nước</h2><div class="ring">
-    <svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="${r}" fill="none" stroke="var(--track)" stroke-width="10"/>
+  <button data-day="1" aria-label="Ngày sau" ${n<last?'':'disabled'}>${ic('next')}</button></div>${past()}
+  ${row('water',num(d.water)+' ml','Nước · mốc '+num(GOAL),'<button class="quick" data-w="250">+250</button>',`<i class="meter"><i style="width:${Math.min(100,d.water/GOAL*100)}%"></i></i>`)}
+  ${row('gym',d.done?'Đã ghi':(plan.rest?'Nghỉ':'Chưa tập'),plan.title,`<button class="quick ${d.done?'on':''}" data-done aria-label="Ghi đã tập hoặc nghỉ">✓</button>`)}
+  ${row('eat',meals(d)+'/4 bữa','Bữa ăn · chạm để ghi món',go('eat'),`<div class="chips">${SLOTS.map(([k,l])=>`<button data-meal="${k}" class="${d.meals[k]?'on':''}">${d.meals[k]?'✓ ':''}${k==='phu'?'Phụ':l}</button>`).join('')}</div>`)}
+  ${row('smoke',d.cigs===null?'Chưa ghi':d.cigs+' điếu','Thuốc lá','<button class="quick" data-c="1">+1</button>')}
+  ${row('sleep',sleepText(d),'Ngủ đêm trước',go('sleep'))}
+  ${row('check',nck+'/10','Checklist',go('check'))}`;
+}
+function detail(sec){
+  const d=get(cur()), plan=P.days[n], set=P.meals[(n+alt)%P.meals.length], r=34, c=2*Math.PI*r, f=Math.min(1,d.water/GOAL);
+  const nck=ITEMS.filter((_,i)=>ck(d,i)).length, next=plan.items.findIndex((_,j)=>!d.ex[j]);
+  const body={
+  water:()=>`<div class="ring"><svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="${r}" fill="none" stroke="var(--track)" stroke-width="10"/>
     <circle cx="42" cy="42" r="${r}" fill="none" stroke="var(--blue)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${f*c} ${c}" transform="rotate(-90 42 42)" opacity="${f?1:0}"/></svg>
     <div><div class="big">${num(d.water)} ml</div><div class="sub">mốc tham khảo ${num(GOAL)} ml</div></div></div>
     <div class="row"><button data-w="250">+250</button><button data-w="500">+500</button><button data-w="-250">−250</button></div>
-    <div class="row"><input type="number" inputmode="numeric" id="wn" placeholder="Số ml khác"><button data-wn>Cộng</button></div></section>
-  <section class="card" id="gym"><h2>${plan.title}<span>${plan.rest?'':plan.items.filter((_,i)=>d.ex[i]).length+'/'+plan.items.length}</span></h2>
+    <div class="row"><input type="number" inputmode="numeric" enterkeyhint="done" id="wn" placeholder="Số ml khác"><button data-wn>Cộng</button></div>`,
+  gym:()=>`<h2>${plan.title}<span>${plan.rest?'':plan.items.filter((_,i)=>d.ex[i]).length+'/'+plan.items.length}</span></h2>
     ${plan.rest?'<div class="sub">Không tập bù. Đi bộ hoặc giãn cơ nhẹ nếu thích.</div>':`<div class="sub">${plan.hiep}</div><ul>${plan.items.map((x,i)=>
-      `<li><button data-ex="${i}" class="${d.ex[i]?'on':''}"><span class="box">${d.ex[i]?'✓':''}</span><span>${x[0]} <span class="sub">${x[1]}</span></span></button>${x[2]?`<p>${x[2]}</p>`:''}</li>`).join('')}</ul>
+      `<li><button data-ex="${i}" class="${d.ex[i]?'on':''}"><span class="box">${d.ex[i]?'✓':''}</span><span>${x[0]} <span class="sub">${x[1]}</span></span></button>${x[2]&&i===next?`<p>${x[2]}</p>`:''}</li>`).join('')}</ul>
       <div class="sub">Không khỏe thì nghỉ, không tập bù.</div>`}
-    <div class="row"><button data-done class="${d.done?'on':''}">${d.done?'✓ Đã ghi tập / nghỉ':'Ghi đã tập / nghỉ đúng lịch'}</button></div></section>
-  <section class="card" id="eat"><h2>Bữa ăn<span>${meals(d)}/4</span></h2>
-    ${SLOTS.map(([k,l])=>`<div class="meal"><button data-meal="${k}" class="${d.meals[k]?'on':''}">${d.meals[k]?'✓ ':''}${l}<small>Gợi ý: ${set[k][n%set[k].length]}</small></button>
-      <input type="text" maxlength="200" data-food="${k}" value="${esc(d.food[k])}" placeholder="Đã ăn gì? (không bắt buộc)"></div>`).join('')}
-    <div class="row"><button data-alt>🔄 Đổi gợi ý món</button></div></section>
-  <section class="card" id="smoke"><h2>Thuốc lá</h2><div class="big">${d.cigs===null?'Chưa ghi':d.cigs+' điếu'}</div>
+    <div class="row"><button data-done class="${d.done?'on':''}">${d.done?'✓ Đã ghi tập / nghỉ':'Ghi đã tập / nghỉ đúng lịch'}</button></div>`,
+  eat:()=>`${SLOTS.map(([k,l])=>`<div class="meal"><button data-meal="${k}" class="${d.meals[k]?'on':''}">${d.meals[k]?'✓ ':''}${l}<small>Gợi ý: ${set[k][n%set[k].length]}</small></button>
+      ${d.meals[k]?`<input type="text" maxlength="200" enterkeyhint="done" data-food="${k}" value="${esc(d.food[k])}" placeholder="Đã ăn gì? (không bắt buộc)">`:''}</div>`).join('')}
+    <div class="row"><button data-alt>Đổi gợi ý món</button></div>`,
+  smoke:()=>`<div class="big">${d.cigs===null?'Chưa ghi':d.cigs+' điếu'}</div>
     <div class="row"><button data-c="1">+1</button><button data-c="3">+3</button><button data-c="5">+5</button></div>
-    <div class="row"><button data-c="-1">−1</button><button data-c="0">Ghi 0 điếu</button></div></section>
-  <section class="card" id="sleep"><h2>Ngủ đêm trước<span>${h===null?'':num(Math.round(h*10)/10)+' giờ'}</span></h2>
-    <div class="row"><label class="sub">Đi ngủ<input type="time" data-s="bed" value="${d.bed}"></label><label class="sub">Thức dậy<input type="time" data-s="wake" value="${d.wake}"></label></div></section>
-  <section class="card" id="check"><h2>Checklist<span>${nck}/10</span></h2><div class="sub">Chạm để đổi: đã làm → chưa làm → không áp dụng → bỏ trống</div>
-    <ul>${ITEMS.map((t,i)=>{const v=ck(d,i);return `<li><button data-ck="${i}" class="${v==='co'?'on':''}"><span class="box">${v?MARK[v][0]:''}</span><span>${t}${v&&v!=='co'?` <span class="sub">${MARK[v][1]}</span>`:''}</span></button></li>`}).join('')}</ul></section>
-  <div class="note">Dữ liệu chỉ nằm trên điện thoại này, chưa nối với bot.</div>`;
+    <div class="row"><button data-c="-1">−1</button><button data-c="0">Ghi 0 điếu</button></div>`,
+  sleep:()=>`<div class="big" id="slept">${sleepText(d)}</div>
+    <div class="row"><label class="sub">Đi ngủ<input type="time" data-s="bed" value="${d.bed}"></label><label class="sub">Thức dậy<input type="time" data-s="wake" value="${d.wake}"></label></div>
+    ${n&&get(P.days[n-1].d).bed?'<div class="row"><button data-copy>Giống đêm trước đó</button></div>':''}`,
+  check:()=>`<h2>Đã ghi<span>${nck}/10</span></h2><div class="sub">Chạm để đổi: đã làm → chưa làm → không áp dụng → bỏ trống</div>
+    <ul>${ITEMS.map((t,i)=>{const v=ck(d,i);return `<li><button data-ck="${i}" class="${v==='co'?'on':''}"><span class="box">${v?MARK[v][0]:''}</span><span>${t}${v&&v!=='co'?` <span class="sub">${MARK[v][1]}</span>`:''}</span></button></li>`}).join('')}</ul>`};
+  const k=IDS.indexOf(sec), a=IDS[(k+IDS.length-1)%IDS.length], b=IDS[(k+1)%IDS.length];
+  return `<div class="top"><button data-back>${ic('prev')}Hôm nay</button><h1>${NAMES[sec]}</h1></div>${past()}
+  <section class="card">${body[sec]()}</section>
+  <div class="row pager"><button data-sec="${a}">${ic('prev')}${NAMES[a]}</button><button data-sec="${b}">${NAMES[b]}${ic('next')}</button></div>`;
 }
 function chart(title,vals,labels,unit){
   const max=Math.max(1,...vals.map(v=>v||0));
@@ -122,7 +163,7 @@ function chart(title,vals,labels,unit){
 function progressView(){
   const keys=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return iso(d)});
   const S={water:[1500,1750,1250,2000,1500,2250,1000],cigs:[9,8,8,6,7,5,4],sleep:[6,6.5,5.5,7,6,7.5,7]};
-  const pick=(name,f)=>sample?S[name]:keys.map(k=>db[k]?f(get(k)):null);
+  const pick=(name,f)=>sample?S[name]:keys.map(k=>idx(k)>=0&&db[k]?f(get(k)):null);
   let logged=0,yes=0,no=0,gym=0;
   P.days.slice(0,last+1).forEach(x=>{if(!db[x.d])return;const d=get(x.d);logged++;if(d.done)gym++;ITEMS.forEach((_,i)=>{const v=ck(d,i);if(v==='co')yes++;if(v==='chua')no++})});
   return `<h1>Tiến độ</h1><div class="sub">${sample?'ĐANG XEM SỐ LIỆU GIẢ để hình dung':'Số liệu đã bấm trên điện thoại này'}</div>
@@ -144,7 +185,7 @@ function dataView(){
     <div class="row"><label class="filebtn">Khôi phục từ bản sao lưu<input type="file" accept=".json,application/json" id="restore" hidden></label></div></section>`;
 }
 function render(){
-  el.innerHTML=[todayView,progressView,planView,dataView][tab]();
+  el.innerHTML=[()=>sec?detail(sec):homeView(),progressView,planView,dataView][tab]();
   document.querySelectorAll('nav button').forEach((b,i)=>b.className=i===tab?'sel':'');
 }
 function download(name,text,type){
@@ -153,38 +194,58 @@ function download(name,text,type){
 function csv(){
   const q=v=>{let s=String(v==null?'':v);if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
   const rows=[['Ngày','Nước (ml)','Thuốc lá','Giờ ngủ','Giờ dậy','Tập/nghỉ',...SLOTS.map(s=>s[1]),...ITEMS]];
-  P.days.forEach(x=>{if(!db[x.d])return;const d=get(x.d);rows.push([x.d,d.water||'',d.cigs,d.bed,d.wake,d.done?'Đã ghi':'',...SLOTS.map(([k])=>d.food[k]||(d.meals[k]?'Đã ăn':'')),...ITEMS.map((_,i)=>{const v=ck(d,i);return v?MARK[v][1]:''})])});
+  P.days.forEach(x=>{if(!db[x.d])return;const d=get(x.d);rows.push([x.d,d.water||'',d.cigs,d.bed,d.wake,d.done?'Đã ghi':'',...SLOTS.map(([k])=>d.meals[k]?d.food[k]||'Đã ăn':''),...ITEMS.map((_,i)=>{const v=ck(d,i);return v?MARK[v][1]:''})])});
   return '\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n');
+}
+let pushed=false, undo=null, timer=0;
+function show(){render();scrollTo(0,0)}
+function openSec(id){ sec=id; tab=0;
+  try{ if(pushed)history.replaceState({sec:id},''); else{history.pushState({sec:id},'');pushed=true} }catch(e){}
+  show() }
+function goHome(){ sec=null; if(pushed){pushed=false;try{history.back()}catch(e){}} show() }
+addEventListener('popstate',e=>{sec=e.state&&e.state.sec||null;pushed=!!sec;tab=0;show()});
+function toast(msg){const t=document.getElementById('toast');t.querySelector('span').textContent=msg;t.hidden=false;clearTimeout(timer);timer=setTimeout(()=>t.hidden=true,4000)}
+document.getElementById('undo').onclick=()=>{if(!undo)return;if(undo.old===undefined)delete db[undo.k];else db[undo.k]=undo.old;undo=null;save();render();document.getElementById('toast').hidden=true};
+function setCk(d,i,v){ // checklist, bữa ăn và buổi tập luôn khớp nhau
+  if(v)d.ck[i]=v;else delete d.ck[i];
+  if(i<3)d.meals[SLOTS[i][0]]=v==='co';
+  if(i===8)d.done=v==='co';
 }
 el.addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b)return; const a=b.dataset;
-  if('go' in a)return document.getElementById(a.go).scrollIntoView({behavior:'smooth',block:'start'});
+  if('sec' in a)return openSec(a.sec);
+  if('back' in a)return goHome();
+  if('today' in a){n=last;return show()}
   if('day' in a){n=Math.max(0,Math.min(last,n+ +a.day));return render()}
-  if('open' in a){if(+a.open>last)return;n=+a.open;tab=0;render();return scrollTo(0,0)}
+  if('open' in a){if(+a.open>last)return toast('Chưa đến ngày này');n=+a.open;tab=0;sec=null;return show()}
   if('sample' in a){sample=!sample;return render()}
   if('alt' in a){alt++;return render()}
   if('csv' in a)return download('anrie.csv',csv(),'text/csv');
   if('backup' in a)return download('anrie-sao-luu.json',JSON.stringify(db),'application/json');
-  const d=day();
-  if('w' in a)d.water=Math.max(0,d.water+ +a.w);
-  else if('wn' in a){const v=Math.round(+document.getElementById('wn').value);if(!(v>0&&v<=3000))return;d.water+=v}
-  else if('c' in a)d.cigs=a.c==='0'?0:Math.max(0,(d.cigs||0)+ +a.c);
-  else if('meal' in a)d.meals[a.meal]=!d.meals[a.meal];
+  const k=cur(), old=db[k]?JSON.parse(JSON.stringify(db[k])):undefined, d=get(k);
+  let msg='Đã ghi';
+  if('w' in a){d.water=Math.max(0,d.water+ +a.w);msg=(+a.w>0?'+':'−')+Math.abs(+a.w)+' ml nước'}
+  else if('wn' in a){const v=Math.round(+document.getElementById('wn').value);if(!(v>0&&v<=3000))return toast('Nhập số từ 1 đến 3000');d.water+=v;msg='+'+v+' ml nước'}
+  else if('c' in a){d.cigs=a.c==='0'?0:Math.max(0,(d.cigs||0)+ +a.c);msg='Thuốc: '+d.cigs+' điếu'}
+  else if('meal' in a){const i=SLOTS.findIndex(x=>x[0]===a.meal),on=!d.meals[a.meal];d.meals[a.meal]=on;if(i<3)delete d.ck[i];msg=(on?'Đã ghi bữa ':'Bỏ ghi bữa ')+SLOTS[i][1].toLowerCase()}
   else if('ex' in a)d.ex[a.ex]=!d.ex[a.ex];
-  else if('done' in a)d.done=!d.done;
-  else if('ck' in a){const order=['','co','chua','kad'];d.ck[a.ck]=order[(order.indexOf(ck(d,+a.ck))+1)%4];if(!d.ck[a.ck]){delete d.ck[a.ck];if(+a.ck<3)d.meals[SLOTS[+a.ck][0]]=false;if(+a.ck===8)d.done=false}}
+  else if('done' in a){d.done=!d.done;delete d.ck[8];msg=d.done?'Đã ghi tập / nghỉ':'Bỏ ghi tập / nghỉ'}
+  else if('copy' in a){const p=get(P.days[n-1].d);d.bed=p.bed;d.wake=p.wake}
+  else if('ck' in a){const order=['','co','chua','kad'];setCk(d,+a.ck,order[(order.indexOf(ck(d,+a.ck))+1)%4])}
   else return;
+  db[k]=d; undo={k,old};
   if(navigator.vibrate)navigator.vibrate(12);
-  save();render();
+  save();render();if(!('ex' in a)&&!('ck' in a))toast(msg);
 });
-el.addEventListener('input',e=>{const k=e.target.dataset.food;if(k){const d=day();d.food[k]=e.target.value;if(e.target.value.trim())d.meals[k]=true;save()}});
+el.addEventListener('input',e=>{const k=e.target.dataset.food;if(k){const d=day();d.food[k]=e.target.value;save()}});
+el.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='wn')el.querySelector('[data-wn]').click();else if(e.target.dataset.food)e.target.blur()});
 el.addEventListener('change',e=>{
   const t=e.target;
-  if(t.dataset.s){day()[t.dataset.s]=t.value;save();render()}
+  if(t.dataset.s){const d=day();d[t.dataset.s]=t.value;save();document.getElementById('slept').textContent=sleepText(d)}
   else if(t.id==='restore'&&t.files[0])t.files[0].text().then(s=>{const x=JSON.parse(s);if(!x||typeof x!=='object'||!Object.keys(x).every(k=>idx(k)>=0))throw 0;
-    if(confirm('Thay dữ liệu hiện tại bằng bản sao lưu?')){db=x;save();tab=0;render()}}).catch(()=>alert('Tệp không đúng bản sao lưu Anrie'));
+    if(confirm('Thay dữ liệu hiện tại bằng bản sao lưu?')){db=x;save();tab=0;sec=null;show()}}).catch(()=>alert('Tệp không đúng bản sao lưu Anrie'));
 });
-document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{tab=i;render();scrollTo(0,0)});
+document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{if(i===0){n=last;if(sec)return tab=0,goHome()}sec=null;tab=i;show()});
 render();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&iso(new Date())!==today)location.reload()});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
