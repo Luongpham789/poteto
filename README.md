@@ -4,7 +4,7 @@ App theo dõi thói quen trên điện thoại theo chu kỳ 30 ngày. Lần đ�
 
 Mốc nước và lịch tập mẫu chỉ để tham khảo. Đau hoặc có bệnh nền thì hỏi bác sĩ.
 
-<p><img src="docs/hom-nay.png" width="240" alt="Màn Hôm nay"> <img src="docs/du-lieu.png" width="240" alt="Màn Dữ liệu"></p>
+<p><img src="docs/chao.png" width="240" alt="Màn chào"> <img src="docs/hom-nay.png" width="240" alt="Màn Hôm nay"> <img src="docs/du-lieu.png" width="240" alt="Màn Dữ liệu"></p>
 
 ## Cài đặt
 

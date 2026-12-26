@@ -24,11 +24,16 @@ Nếu ô xem trước vẫn hiện hình xanh: sau khi đã có tệp sao lưu, 
 2. Mở tệp vừa tải.
 3. Máy hỏi quyền thì cho phép **cài từ nguồn này**, rồi bấm **Cài đặt**.
 
+## Lần đầu mở app
+
+Chọn mục muốn theo dõi, ngày bắt đầu, mốc nước và cách tập rồi bấm **Bắt đầu**. Đã có tệp sao lưu thì bấm **Khôi phục từ bản sao lưu** ngay trên màn chào. Muốn đổi sau này: **Dữ liệu** > **Mở cài đặt**.
+
 ## Cập nhật
 
 - **iPhone:** tắt hẳn app rồi mở lại khi có mạng, hoặc **Dữ liệu** > **Kiểm tra bản mới**.
 - **Android:** mở app, có bản mới thì bấm **Tải và cài**. Lần đầu cần cho phép app poteto cài đặt, bật xong quay lại bấm **Kiểm tra bản mới**.
 
-## Nối với bot Telegram (chỉ dùng cho chủ bot)
+## Nối với bot Telegram (tuỳ chọn, cần bot của riêng bạn)
 
-Trên màn chính bấm **Nối với bot poteto**, nhập tên bot của mình.
+1. **Dữ liệu** > **Mở cài đặt** > **Nâng cao**, bật gửi số liệu rồi bấm **Lưu cài đặt**.
+2. Vào **Dữ liệu** > **Nối với bot poteto**, nhập tên bot của bạn.
