@@ -38,7 +38,7 @@ Chi tiết: [HUONG-DAN-CAI-DAT.md](HUONG-DAN-CAI-DAT.md)
 
 ## Căn cứ
 
-BMI: Bộ Y tế, QĐ 2892/QĐ-BYT (2022). Vận động: WHO 2020. Nước: Viện Dinh dưỡng 2012. Giấc ngủ: AASM. Năng lượng: công thức Mifflin-St Jeor. Vòng eo: QĐ 2892/QĐ-BYT.
+BMI: Bộ Y tế, QĐ 2892/QĐ-BYT (2022). Vận động: WHO 2020. Nước: Viện Dinh dưỡng 2012. Giấc ngủ: AASM. Năng lượng: công thức Mifflin-St Jeor. Vòng eo: QĐ 2892/QĐ-BYT. Rượu bia: [WHO/Europe 2023](https://www.who.int/europe/news/item/04-01-2023-no-level-of-alcohol-consumption-is-safe-for-our-health).
 
 ## Chưa có
 

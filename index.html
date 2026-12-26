@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" media="print" onload="this.media='all'">
 <style>
-:root{--bg:#fffbeb;--card:#fff;--ink:#0f172a;--sub:#475569;--line:#f3e3cf;--amber:#d97706;--amber-ink:#92500a;--amber-soft:#fef0d5;--blue:#2a78d6;--track:#e3eefb;--on:#047857;--onbg:#d9f5e8;--shade:0 6px 16px rgba(146,80,10,.10),inset 0 -3px 0 rgba(146,80,10,.07);--field:#948067;--main:#a84d08;--main-ink:#fff}
+:root{color-scheme:light dark;--bg:#fffbeb;--card:#fff;--ink:#0f172a;--sub:#475569;--line:#f3e3cf;--amber:#d97706;--amber-ink:#92500a;--amber-soft:#fef0d5;--blue:#2a78d6;--track:#e3eefb;--on:#047857;--onbg:#d9f5e8;--shade:0 6px 16px rgba(146,80,10,.10),inset 0 -3px 0 rgba(146,80,10,.07);--field:#948067;--main:#a84d08;--main-ink:#fff}
 @media(prefers-color-scheme:dark){:root{--bg:#14110c;--card:#201b14;--ink:#f8f5ee;--sub:#bdb4a4;--line:#3a3125;--amber:#f59e0b;--amber-ink:#fbbf24;--amber-soft:#33260f;--blue:#4c9aee;--track:#1d2d44;--on:#6ee7b7;--onbg:#123526;--shade:0 6px 16px rgba(0,0,0,.35),inset 0 -3px 0 rgba(0,0,0,.25);--field:#86765f;--main:#f59e0b;--main-ink:#1a1207}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,"Segoe UI",sans-serif}
@@ -157,8 +157,8 @@ function targets(p){ // p.start là cân nặng lúc phỏng vấn, p.weight là
   const minW=Math.ceil(18.5*(p.height/100)**2*10)/10;
   let target=adult&&(goal==='lose'||goal==='gain')?p.target:null;
   if(target!==null&&target<minW){target=minW;notes.push('Cân nặng mong muốn được nâng lên '+String(minW).replace('.',',')+' kg (BMI 18,5) để không xuống mức thiếu cân.')}
-  const keep=target!==null&&(goal==='lose'?p.weight<=target:p.weight>=target);
-  if(keep)notes.push('Bạn đã đạt cân nặng mong muốn: năng lượng chuyển sang mức giữ cân.');
+  const keep=target!==null?(goal==='lose'?p.weight<=target:p.weight>=target):goal==='lose'&&bmi!==null&&bmi<23;
+  if(keep)notes.push(target!==null?'Bạn đã đạt cân nặng mong muốn: năng lượng chuyển sang mức giữ cân.':'BMI đã về mức bình thường: năng lượng chuyển sang mức giữ cân.');
   // Nước: khuyến nghị 2012 của Viện Dinh dưỡng, tính cả nước trong canh, sữa, trái cây
   const water=p.careful?null:Math.min(adult?3500:3000,Math.max(1500,to50(p.weight*(!adult?40:p.age>55?30:35))));
   // Năng lượng: công thức Mifflin-St Jeor, chỉ để tham khảo
@@ -245,10 +245,12 @@ function makePlan(p,feel=0){ // 30 ngày, cùng hồ sơ thì luôn ra cùng m�
       used.add(x[0]);return x;
     }).filter(Boolean);
     const week=Math.floor(i/7), base=light?[1,1,1,1,1]:p.activity===1?[1,2,2,3,3]:[2,2,3,3,3];
-    const sets=Math.max(1,Math.min(4,base[week]+(light?0:feel)));
-    const title=light?'Đi bộ và giãn cơ nhẹ':(type==='gain'?'Tăng cơ':type==='lose'?'Đốt năng lượng':type==='senior'?'Sức khỏe, thăng bằng':'Toàn thân')+' '+'ABC'[session%3];
     // khởi động và giãn cơ làm một lượt, không nghỉ giữa hiệp
-    const min=Math.round(items.reduce((s,x)=>s+(x[4]==='warm'||x[4]==='stretch'?workSec(x[2]):sets*(workSec(x[2])+45)),0)/60);
+    const timeOf=n=>Math.round(items.reduce((s,x)=>s+(x[4]==='warm'||x[4]==='stretch'?workSec(x[2]):n*(workSec(x[2])+45)),0)/60);
+    let sets=Math.max(1,Math.min(4,base[week]+(light?0:feel)));
+    while(sets>1&&timeOf(sets)>p.mins+5)sets--;
+    const title=light?'Đi bộ và giãn cơ nhẹ':(type==='gain'?'Tăng cơ':type==='lose'?'Đốt năng lượng':type==='senior'?'Sức khỏe, thăng bằng':'Toàn thân')+' '+'ABC'[session%3];
+    const min=timeOf(sets);
     const more=min<p.mins-4?` · muốn đủ ${p.mins} phút thì đi bộ thêm`:'';
     return {rest:false,title,min,hiep:`Tuần ${week+1}: ${sets} hiệp mỗi bài (khởi động, giãn cơ 1 lượt) · khoảng ${min} phút · nghỉ 30–60 giây giữa hiệp${more}`,items:items.map(x=>[x[1],x[2],x[3],x[0]])};
   });
@@ -274,7 +276,7 @@ function advise(p,days,waterGoal){
   const smoked=days.filter(d=>d.cigs>0);
   if(smoked.length||(t&&t.goal==='quit'))out.push((smoked.length?`Tuần này có ${smoked.length} ngày hút thuốc. Đặt một mốc ít hơn hôm qua. `:'Mỗi ngày không hút đều đáng ghi. ')+QUIT_LINE);
   const drank=days.filter(d=>d.drinks>0).length;
-  if(drank)out.push(`Tuần này bạn ghi ${drank} ngày uống rượu bia. Uống càng ít càng tốt cho sức khỏe.`);
+  if(drank)out.push(`Tuần này bạn ghi ${drank} ngày uống rượu bia. Theo WHO, không có mức uống nào an toàn cho sức khỏe.`);
   const weights=days.map(d=>d.weight).filter(Boolean);
   if(weights.length>=2&&weights[0]-weights[weights.length-1]>1.2)out.push('Cân nặng giảm khá nhanh trong tuần. Ăn đủ bữa; nếu không chủ ý giảm thì nên đi khám.');
   const planned=days.filter(d=>d.rest===false).length, did=days.filter(d=>d.rest===false&&d.done).length;
@@ -479,7 +481,7 @@ function detail(sec){
     ${plan.stop?'<div class="past">Chưa có bài tập. Bạn đi khám trước; bác sĩ cho phép thì vào Hồ sơ làm lại phỏng vấn.</div>':plan.rest?'<div class="sub">Không tập bù. Đi bộ hoặc giãn cơ nhẹ nếu thích.</div>':`<div class="sub">${plan.hiep}</div>${C.gym==='plan'?'<div class="sub">Khởi động 5 phút trước khi tập.</div>':''}<ul>${plan.items.map((x,i)=>{const k=key(x,i), on=d.ex[k], open=openEx===null?i===next:openEx===String(k);
       return `<li><div class="ex"><button class="tick ${on?'on':''}" data-ex="${k}" aria-pressed="${!!on}" aria-label="Đánh dấu đã tập: ${x[0]}"><span class="box">${on?'✓':''}</span></button><button class="how" data-how="${k}" aria-expanded="${open}"><span>${x[0]} <span class="sub">${x[1]}</span></span></button></div>${open?`<div class="howto">${fig(x[3]||FIGNAME[x[0]])}<p>${x[2]||''}</p></div>`:''}</li>`}).join('')}</ul>
       <div class="sub">Đau ngực, khó thở, chóng mặt hoặc đau nhói ở khớp thì dừng ngay và đi khám. Không khỏe thì nghỉ, không tập bù.</div>`}
-    ${plan.stop?'':`<div class="row donerow"><button data-done class="${d.done?'on':'main'}">${d.done?'✓ Đã ghi tập / nghỉ':'Ghi đã tập / nghỉ đúng lịch'}</button></div>`}
+    ${plan.stop?'':`<div class="row ${d.done?'':'donerow'}"><button data-done class="${d.done?'on':'main'}">${d.done?'✓ Đã ghi tập / nghỉ':'Ghi đã tập / nghỉ đúng lịch'}</button></div>`}
     ${C.gym==='coach'&&d.done&&!plan.rest&&!C.profile.careful?`<div class="sub">Buổi này thế nào? App chỉnh số hiệp các buổi sau.</div><div class="row">${[[1,'Dễ'],[0,'Vừa'],[-1,'Quá sức']].map(([v,l])=>`<button data-feel="${v}" class="${d.feel===v?'on':''}">${l}</button>`).join('')}</div>`:''}${extra}`,
   eat:()=>`${T?`<div class="sub">${NOGOAL?'Hỏi bác sĩ về cách ăn phù hợp với bạn.':(T.kcal?`Ước tính khoảng <b>${num(T.kcal)} kcal/ngày</b> (tham khảo). `:'')+FOOD_TIPS[T.keep?'fit':T.goal]}</div>`:''}${SLOTS.map(([k,l])=>`<div class="meal"><button data-meal="${k}" class="${d.meals[k]?'on':''}">${d.meals[k]?'✓ ':''}${l}${NOGOAL?'':`<small>Gợi ý: ${set[k][n%set[k].length]}${mealTail(k)}</small>`}</button>
       ${d.meals[k]?`<input type="text" maxlength="200" enterkeyhint="done" data-food="${k}" value="${esc(d.food[k])}" placeholder="Đã ăn gì? (không bắt buộc)">`:''}</div>`).join('')}
@@ -615,7 +617,7 @@ function facts(t){
     +row('Nước cả ngày',t.water?num(t.water)+' ml':'')+row('Năng lượng ước tính',t.kcal?num(t.kcal)+' kcal':'')+row('Giấc ngủ',t.sleep||'')
     +`<div class="sub">Vận động: ${t.move}</div>`+t.notes.map(x=>`<div class="past">${x}</div>`).join('');
 }
-const SOURCES='Căn cứ: BMI theo Bộ Y tế (QĐ 2892, 2022); vận động theo WHO 2020; nước theo Viện Dinh dưỡng 2012; giấc ngủ theo AASM; năng lượng theo công thức Mifflin-St Jeor. Đây là gợi ý tham khảo, không thay lời khuyên bác sĩ.';
+const SOURCES='Căn cứ: BMI theo Bộ Y tế (QĐ 2892, 2022); vận động theo WHO 2020; nước theo Viện Dinh dưỡng 2012; giấc ngủ theo AASM; năng lượng theo công thức Mifflin-St Jeor; vòng eo theo QĐ 2892; rượu bia theo WHO 2023. Đây là gợi ý tham khảo, không thay lời khuyên bác sĩ.';
 function profileCard(){
   return `<section class="card"><h2>Lộ trình của bạn</h2>${T?facts(T)+`<details class="src"><summary>Căn cứ tính</summary><div class="sub">${SOURCES}</div></details>`:'<div class="sub">Trả lời vài câu hỏi để có mục tiêu, bài tập và lời khuyên riêng.</div>'}
     <div class="row"><button data-wizard>${T?'Làm lại phỏng vấn':'Tạo lộ trình'}</button></div></section>`;
@@ -759,7 +761,7 @@ el.addEventListener('click',e=>{
   else if('meal' in a){const i=SLOTS.findIndex(x=>x[0]===a.meal),on=!d.meals[a.meal];d.meals[a.meal]=on;if(i<3)delete d.ck[i];msg=(on?'Đã ghi bữa ':'Bỏ ghi bữa ')+SLOTS[i][1].toLowerCase()}
   else if('ex' in a){d.ex[a.ex]=!d.ex[a.ex];openEx=null}
   else if('walk' in a){d.walk=Math.max(0,Math.min(1440,d.walk+ +a.walk));msg='Vận động thêm: '+d.walk+' phút'}
-  else if('feel' in a){const v=+a.feel;C.feel=Math.max(-1,Math.min(1,C.feel-(d.feel||0)+v));d.feel=v;cfg.feel=C.feel;saveCfg();applyPlan();msg='Đã chỉnh số hiệp cho các buổi sau'}
+  else if('feel' in a){const v=+a.feel;C.feel=Math.max(-1,Math.min(1,C.feel-(d.feel||0)+v));d.feel=v;cfg.feel=C.feel;saveCfg();applyPlan();msg='Đã ghi, app chỉnh các buổi sau'}
   else if('done' in a){markDone(d,!d.done);delete d.ck[8];msg=d.done?'Đã ghi tập / nghỉ':'Bỏ ghi tập / nghỉ'}
   else if('copy' in a){const p=get(P.days[n-1].d);d.bed=p.bed;d.wake=p.wake}
   else if('ck' in a){const order=['','co','chua','kad'];setCk(d,+a.ck,order[(order.indexOf(ck(d,+a.ck))+1)%4])}
@@ -767,6 +769,7 @@ el.addEventListener('click',e=>{
   db[k]=d; undo={k,old,feel};
   if(navigator.vibrate)navigator.vibrate(12);
   save();render();if(!('ex' in a)&&!('ck' in a))toast(msg,true);
+  if('done' in a&&d.done&&sec==='gym')el.querySelector('.card [data-done]')?.closest('.row').scrollIntoView({block:'center'});
 });
 el.addEventListener('input',e=>{const k=e.target.dataset.food;if(k){const d=day();d.food[k]=e.target.value;save()}});
 el.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='wn')el.querySelector('[data-wn]').click();else if(e.target.dataset.food||e.target.dataset.b)e.target.blur()});
