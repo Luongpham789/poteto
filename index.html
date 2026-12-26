@@ -65,6 +65,9 @@ nav button.sel{background:var(--amber-soft);color:var(--amber-ink)}
 #toast #undo[hidden]{display:none}#toast{position:fixed;left:14px;right:14px;bottom:calc(92px + env(safe-area-inset-bottom));max-width:400px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--ink);color:var(--bg);border-radius:16px;padding:6px 6px 6px 16px;font-weight:700;z-index:2}
 #toast[hidden]{display:none}#toast button{background:none;color:inherit;border-color:transparent;box-shadow:none;text-decoration:underline;min-height:44px}
 .send{display:block;width:100%;margin-top:8px;min-height:48px;padding:11px;text-align:center;text-decoration:none;font:inherit;font-weight:800;color:var(--amber-ink);background:var(--amber-soft);border:2px solid var(--line);border-radius:16px}
+.opt{display:flex;align-items:center;gap:12px;min-height:44px}.opt input{width:22px;height:22px;flex:none;accent-color:#d97706}
+#setform input[type=date],#setform input[type=number],#setform textarea{display:block;width:100%;box-sizing:border-box;margin:6px 0 12px;font:inherit;font-size:16px;padding:10px;border-radius:12px;border:1px solid var(--track);background:transparent;color:inherit}
+nav[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -79,6 +82,26 @@ const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Stri
 const dm=s=>s.slice(8)+'/'+s.slice(5,7);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const today=iso(new Date());
+const BOTKEY='anrie-bot', CFGKEY='poteto-cfg', START0='2026-12-23';
+const MODS={water:'Nước uống',gym:'Tập luyện',eat:'Bữa ăn',smoke:'Thuốc lá',sleep:'Giấc ngủ',check:'Checklist hằng ngày'};
+const DEF={start:today,goal:2000,on:{water:true,gym:true,eat:true,smoke:false,sleep:true,check:true},gym:'plan',off:[],custom:[],seq:100,bot:false};
+const LEGACY={...DEF,start:START0,on:{...DEF.on,smoke:true},bot:true}; // người dùng trước khi có màn cài đặt
+const isDate=v=>/^\d{4}-\d\d-\d\d$/.test(v);
+function fix(c,base=DEF){ // ép kiểu cho cấu hình đọc từ máy hoặc tệp sao lưu
+  c=Object.assign({},base,c);
+  const on={};Object.keys(MODS).forEach(k=>on[k]=!!({...base.on,...c.on})[k]);
+  return {start:isDate(c.start)&&c.start<=today?c.start:base.start<=today?base.start:today,
+    goal:Math.min(10000,Math.max(500,Math.round(+c.goal)||2000)),on,gym:c.gym==='free'?'free':'plan',
+    off:(Array.isArray(c.off)?c.off:[]).map(Number),
+    custom:(Array.isArray(c.custom)?c.custom:[]).slice(0,30).filter(x=>Array.isArray(x)&&+x[0]>=100).map(x=>[+x[0],String(x[1]).slice(0,60)]),
+    seq:Math.max(100,+c.seq||100),bot:!!c.bot};
+}
+let cfg=null; try{const c=JSON.parse(localStorage.getItem(CFGKEY));if(c)cfg=fix(c)}catch(e){}
+const saveCfg=()=>{try{localStorage.setItem(CFGKEY,JSON.stringify(cfg))}catch(e){alert('Điện thoại không cho lưu dữ liệu')}};
+let hasBot=false; try{hasBot=!!localStorage.getItem(BOTKEY)}catch(e){}
+if(!cfg&&(Object.keys(db).length||hasBot)){cfg=fix(LEGACY,LEGACY);saveCfg()}
+const C=cfg||fix(DEF);
+{const [y,m,dd]=C.start.split('-').map(Number);P.days.forEach((x,i)=>x.d=iso(new Date(y,m-1,dd+i)));}
 const idx=s=>P.days.findIndex(x=>x.d===s);
 const last=today<P.days[0].d?0:(idx(today)<0?29:idx(today));
 let n=last, tab=0, alt=0, sample=false, sec=null;
@@ -87,7 +110,7 @@ const get=k=>Object.assign(blank(),db[k]);
 const cur=()=>P.days[n].d;
 const day=()=>db[cur()]=get(cur());
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){alert('Điện thoại không cho lưu dữ liệu')}};
-const GOAL=2000;
+const GOAL=C.goal;
 const SLOTS=[['sang','Sáng'],['trua','Trưa'],['toi','Tối'],['phu','Bữa phụ']];
 const ITEMS=["Ăn sáng","Ăn trưa","Ăn tối","Rau/trái cây","Thay nước ngọt","Đủ nước theo nhu cầu","Hạn chế mì/snack đêm","Vận động trong giờ làm","Hoàn thành buổi tập / nghỉ đúng lịch","Giờ ngủ đêm trước"];
 const MARK={co:['✓','Đã làm'],chua:['✕','Chưa làm'],kad:['–','Không áp dụng']};
@@ -108,16 +131,19 @@ function ck(d,i){ // mục tự suy từ bữa ăn / buổi tập nếu chưa ch
   return '';
 }
 const NAMES={water:'Nước',gym:'Bài tập',eat:'Bữa ăn',smoke:'Thuốc lá',sleep:'Giấc ngủ',check:'Checklist'};
-const IDS=Object.keys(NAMES);
+const IDS=Object.keys(NAMES).filter(k=>C.on[k]);
+const NEEDS={0:'eat',1:'eat',2:'eat',5:'water',8:'gym'};
+const shown=()=>[...ITEMS.map((t,i)=>[i,t]).filter(([i])=>!C.off.includes(i)&&(!NEEDS[i]||C.on[NEEDS[i]])),...C.custom];
+const done=d=>shown().filter(([i])=>ck(d,i)).length;
 const sleepText=d=>{const h=hours(d);return h===null?'Chưa ghi':num(Math.round(h*10)/10)+' giờ'};
 const past=()=>cur()===today?'':`<div class="past">Đang ghi ngày ${dm(cur())}<button data-today>Về ${today>P.days[29].d?'ngày cuối':'hôm nay'}</button></div>`;
-const BOTKEY='anrie-bot', BKKEY='anrie-bk', VER='10', NATIVE=window.PotetoNative;
+const BKKEY='anrie-bk', VER='11', NATIVE=window.PotetoNative;
 const ls=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 function payload(){ // gói 1 ngày, tối đa 64 ký tự theo giới hạn của Telegram
   const d=get(cur()), p=['a1',cur().slice(5,7)+cur().slice(8)];
   if(d.water)p.push('w'+Math.min(d.water,20000));
-  if(d.cigs!==null)p.push('c'+Math.min(d.cigs,200));
+  if(d.cigs!==null&&C.on.smoke)p.push('c'+Math.min(d.cigs,200));
   const m=SLOTS.reduce((v,[k],i)=>v+(d.meals[k]?1<<i:0),0); if(m)p.push('m'+m);
   if(d.bed&&d.wake)p.push('s'+(d.bed+d.wake).replace(/:/g,''));
   const c=ITEMS.map((_,i)=>['','co','chua','kad'].indexOf(ck(d,i))).join(''); if(/[1-3]/.test(c))p.push('k'+c);
@@ -125,7 +151,7 @@ function payload(){ // gói 1 ngày, tối đa 64 ký tự theo giới hạn c�
 }
 function sendRow(){
   const bot=ls(BOTKEY), code=payload();
-  if(!code)return '';
+  if(!code||!(C.bot||bot))return '';
   return bot?`<a class="send" target="_blank" rel="noopener" href="https://t.me/${encodeURIComponent(bot)}?start=${code}">Gửi ngày này sang bot poteto</a>`
     :'<button class="send" data-setup>Nối với bot poteto</button>';
 }
@@ -134,7 +160,7 @@ function backupHint(){
   return days>=3&&Date.now()-last>3*864e5?'<button class="send" data-backup>Đã vài ngày chưa sao lưu · Sao lưu ngay</button>':'';
 }
 async function backup(){
-  const text=JSON.stringify(db);
+  const text=JSON.stringify({v:2,cfg:C,db});
   if(NATIVE)return NATIVE.save('poteto-sao-luu-'+today+'.json',text);
   const f=new File([text],'poteto-sao-luu-'+today+'.txt',{type:'text/plain'});
   try{ if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});lsSet(BKKEY,Date.now());return render()} }
@@ -142,29 +168,32 @@ async function backup(){
   download('poteto-sao-luu-'+today+'.json',text,'application/json');lsSet(BKKEY,Date.now());render();
 }
 function homeView(){
-  const d=get(cur()), plan=P.days[n], nck=ITEMS.filter((_,i)=>ck(d,i)).length;
+  const d=get(cur()), plan=P.days[n], free=C.gym==='free';
   const row=(id,value,label,quick,extra='')=>`<section class="item"><button class="open" data-sec="${id}">${ic(id)}<span><b>${value}</b><small>${label}</small></span></button>${quick}${extra}</section>`;
   const go=id=>`<button class="quick ghost" data-sec="${id}" aria-label="Mở ${NAMES[id]}">${ic('next')}</button>`;
   return `<div class="head"><button data-day="-1" aria-label="Ngày trước" ${n?'':'disabled'}>${ic('prev')}</button>
   <div><h1>${cur()===today?'Hôm nay':dm(cur())}</h1><div class="sub">Ngày ${n+1}/30 · ${dm(cur())}</div></div>
   <button data-day="1" aria-label="Ngày sau" ${n<last?'':'disabled'}>${ic('next')}</button></div>${past()}
-  ${row('water',num(d.water)+' ml','Nước · mốc '+num(GOAL),'<button class="quick" data-w="250">+250</button>',`<i class="meter"><i style="width:${Math.min(100,d.water/GOAL*100)}%"></i></i>`)}
-  ${row('gym',d.done?'Đã ghi':(plan.rest?'Nghỉ':'Chưa tập'),plan.title,`<button class="quick ${d.done?'on':''}" data-done aria-label="Ghi đã tập hoặc nghỉ">✓</button>`)}
-  ${row('eat',meals(d)+'/4 bữa','Bữa ăn · chạm để ghi món',go('eat'),`<div class="chips">${SLOTS.map(([k,l])=>`<button data-meal="${k}" class="${d.meals[k]?'on':''}">${d.meals[k]?'✓ ':''}${k==='phu'?'Phụ':l}</button>`).join('')}</div>`)}
-  ${row('smoke',d.cigs===null?'Chưa ghi':d.cigs+' điếu','Thuốc lá','<button class="quick" data-c="1">+1</button>')}
-  ${row('sleep',sleepText(d),'Ngủ đêm trước',go('sleep'))}
-  ${row('check',nck+'/10','Checklist',go('check'))}${sendRow()}${backupHint()}`;
+  ${today>P.days[29].d?'<button class="send" data-cycle>Đã xong 30 ngày · Bắt đầu chu kỳ mới</button>':''}
+  ${IDS.map(k=>({
+  water:()=>row('water',num(d.water)+' ml','Nước · mốc '+num(GOAL),'<button class="quick" data-w="250">+250</button>',`<i class="meter"><i style="width:${Math.min(100,d.water/GOAL*100)}%"></i></i>`),
+  gym:()=>row('gym',d.done?'Đã ghi':(!free&&plan.rest?'Nghỉ':'Chưa tập'),free?'Tập luyện':plan.title,`<button class="quick ${d.done?'on':''}" data-done aria-label="Ghi đã tập hoặc nghỉ">✓</button>`),
+  eat:()=>row('eat',meals(d)+'/4 bữa','Bữa ăn · chạm để ghi món',go('eat'),`<div class="chips">${SLOTS.map(([k,l])=>`<button data-meal="${k}" class="${d.meals[k]?'on':''}">${d.meals[k]?'✓ ':''}${k==='phu'?'Phụ':l}</button>`).join('')}</div>`),
+  smoke:()=>row('smoke',d.cigs===null?'Chưa ghi':d.cigs+' điếu','Thuốc lá','<button class="quick" data-c="1">+1</button>'),
+  sleep:()=>row('sleep',sleepText(d),'Ngủ đêm trước',go('sleep')),
+  check:()=>row('check',done(d)+'/'+shown().length,'Checklist',go('check'))})[k]()).join('')}${sendRow()}${backupHint()}`;
 }
 function detail(sec){
   const d=get(cur()), plan=P.days[n], set=P.meals[(n+alt)%P.meals.length], r=34, c=2*Math.PI*r, f=Math.min(1,d.water/GOAL);
-  const nck=ITEMS.filter((_,i)=>ck(d,i)).length, next=plan.items.findIndex((_,j)=>!d.ex[j]);
+  const list=shown(), next=plan.items.findIndex((_,j)=>!d.ex[j]);
   const body={
   water:()=>`<div class="ring"><svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="${r}" fill="none" stroke="var(--track)" stroke-width="10"/>
     <circle cx="42" cy="42" r="${r}" fill="none" stroke="var(--blue)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${f*c} ${c}" transform="rotate(-90 42 42)" opacity="${f?1:0}"/></svg>
     <div><div class="big">${num(d.water)} ml</div><div class="sub">mốc tham khảo ${num(GOAL)} ml</div></div></div>
     <div class="row"><button data-w="250">+250</button><button data-w="500">+500</button><button data-w="-250">−250</button></div>
     <div class="row"><input type="number" inputmode="numeric" enterkeyhint="done" id="wn" placeholder="Số ml khác"><button data-wn>Cộng</button></div>`,
-  gym:()=>`<h2>${plan.title}<span>${plan.rest?'':plan.items.filter((_,i)=>d.ex[i]).length+'/'+plan.items.length}</span></h2>
+  gym:()=>C.gym==='free'?`<div class="big">${d.done?'Đã ghi':'Chưa ghi'}</div><div class="sub">Tập theo cách của bạn, xong thì bấm ghi.</div>
+    <div class="row"><button data-done class="${d.done?'on':''}">${d.done?'✓ Đã ghi tập / nghỉ':'Ghi đã tập / nghỉ'}</button></div>`:`<h2>${plan.title}<span>${plan.rest?'':plan.items.filter((_,i)=>d.ex[i]).length+'/'+plan.items.length}</span></h2>
     ${plan.rest?'<div class="sub">Không tập bù. Đi bộ hoặc giãn cơ nhẹ nếu thích.</div>':`<div class="sub">${plan.hiep}</div><ul>${plan.items.map((x,i)=>
       `<li><button data-ex="${i}" class="${d.ex[i]?'on':''}"><span class="box">${d.ex[i]?'✓':''}</span><span>${x[0]} <span class="sub">${x[1]}</span></span></button>${x[2]&&i===next?`<p>${x[2]}</p>`:''}</li>`).join('')}</ul>
       <div class="sub">Không khỏe thì nghỉ, không tập bù.</div>`}
@@ -178,12 +207,12 @@ function detail(sec){
   sleep:()=>`<div class="big" id="slept">${sleepText(d)}</div>
     <div class="row"><label class="sub">Đi ngủ<input type="time" data-s="bed" value="${d.bed}"></label><label class="sub">Thức dậy<input type="time" data-s="wake" value="${d.wake}"></label></div>
     ${n&&get(P.days[n-1].d).bed?'<div class="row"><button data-copy>Giống đêm trước đó</button></div>':''}`,
-  check:()=>`<h2>Đã ghi<span>${nck}/10</span></h2><div class="sub">Chạm để đổi: đã làm → chưa làm → không áp dụng → bỏ trống</div>
-    <ul>${ITEMS.map((t,i)=>{const v=ck(d,i);return `<li><button data-ck="${i}" class="${v==='co'?'on':''}"><span class="box">${v?MARK[v][0]:''}</span><span>${t}${v&&v!=='co'?` <span class="sub">${MARK[v][1]}</span>`:''}</span></button></li>`}).join('')}</ul>`};
+  check:()=>`<h2>Đã ghi<span>${done(d)}/${list.length}</span></h2><div class="sub">Chạm để đổi: đã làm → chưa làm → không áp dụng → bỏ trống</div>
+    <ul>${list.map(([i,t])=>{const v=ck(d,i);return `<li><button data-ck="${i}" class="${v==='co'?'on':''}"><span class="box">${v?MARK[v][0]:''}</span><span>${esc(t)}${v&&v!=='co'?` <span class="sub">${MARK[v][1]}</span>`:''}</span></button></li>`}).join('')}</ul>`};
   const k=IDS.indexOf(sec), a=IDS[(k+IDS.length-1)%IDS.length], b=IDS[(k+1)%IDS.length];
   return `<div class="top"><button data-back>${ic('prev')}Hôm nay</button><h1>${NAMES[sec]}</h1></div>${past()}
   <section class="card">${body[sec]()}</section>
-  <div class="row pager"><button data-sec="${a}">${ic('prev')}${NAMES[a]}</button><button data-sec="${b}">${NAMES[b]}${ic('next')}</button></div>`;
+  ${IDS.length>1?`<div class="row pager"><button data-sec="${a}">${ic('prev')}${NAMES[a]}</button><button data-sec="${b}">${NAMES[b]}${ic('next')}</button></div>`:''}`;
 }
 function chart(title,vals,labels,unit){
   const max=Math.max(1,...vals.map(v=>v||0));
@@ -194,33 +223,70 @@ function chart(title,vals,labels,unit){
 function progressView(){
   const keys=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return iso(d)});
   const S={water:[1500,1750,1250,2000,1500,2250,1000],cigs:[9,8,8,6,7,5,4],sleep:[6,6.5,5.5,7,6,7.5,7]};
-  const pick=(name,f)=>sample?S[name]:keys.map(k=>idx(k)>=0&&db[k]?f(get(k)):null);
+  const pick=(name,f)=>sample?S[name]:keys.map(k=>db[k]?f(get(k)):null);
   let logged=0,yes=0,no=0,gym=0;
-  P.days.slice(0,last+1).forEach(x=>{if(!db[x.d])return;const d=get(x.d);logged++;if(d.done)gym++;ITEMS.forEach((_,i)=>{const v=ck(d,i);if(v==='co')yes++;if(v==='chua')no++})});
+  P.days.slice(0,last+1).forEach(x=>{if(!db[x.d])return;const d=get(x.d);logged++;if(d.done)gym++;shown().forEach(([i])=>{const v=ck(d,i);if(v==='co')yes++;if(v==='chua')no++})});
   return `<h1>Tiến độ</h1><div class="sub">${sample?'ĐANG XEM SỐ LIỆU GIẢ để hình dung':'Số liệu đã bấm trên điện thoại này'}</div>
-  <section class="card"><h2>Cả kỳ</h2><div>Ngày có ghi: <b>${logged}/${last+1}</b></div><div>Buổi tập / nghỉ đã ghi: <b>${gym}/${last+1}</b></div>
+  <section class="card"><h2>Cả kỳ</h2><div>Ngày có ghi: <b>${logged}/${last+1}</b></div>${C.on.gym?`<div>Buổi tập / nghỉ đã ghi: <b>${gym}/${last+1}</b></div>`:''}
     <div>Đã làm / mục đã trả lời: <b>${yes}/${yes+no}</b></div></section>
-  ${chart('Nước',pick('water',d=>d.water||null),keys.map(dm),'ml')}
-  ${chart('Thuốc lá',pick('cigs',d=>d.cigs),keys.map(dm),'điếu')}
-  ${chart('Giấc ngủ',pick('sleep',d=>{const h=hours(d);return h===null?null:Math.round(h*10)/10}),keys.map(dm),'giờ')}
+  ${C.on.water?chart('Nước',pick('water',d=>d.water||null),keys.map(dm),'ml'):''}
+  ${C.on.smoke?chart('Thuốc lá',pick('cigs',d=>d.cigs),keys.map(dm),'điếu'):''}
+  ${C.on.sleep?chart('Giấc ngủ',pick('sleep',d=>{const h=hours(d);return h===null?null:Math.round(h*10)/10}),keys.map(dm),'giờ'):''}
   <div class="row"><button data-sample>${sample?'Xem số liệu của tôi':'Xem thử với số liệu giả'}</button></div>
   <div class="note">Dấu – là chưa ghi, không tính là 0.</div>`;
 }
 function planView(){
   return `<h1>Lịch 30 ngày</h1><div class="sub">Chạm ngày đã qua để mở và ghi bù</div><section class="card"><ul>${P.days.map((x,i)=>
-    `<li><button data-open="${i}" class="${get(x.d).done?'on':''}" ${i>last?'aria-disabled="true"':''}><span class="box">${get(x.d).done?'✓':i+1}</span><span>${x.title}<br><span class="sub">${dm(x.d)}${x.d===today?' · hôm nay':''}${x.items.length?' · '+x.items.map(y=>y[0]).join(', '):''}</span></span></button></li>`).join('')}</ul></section>`;
+    `<li><button data-open="${i}" class="${get(x.d).done?'on':''}" ${i>last?'aria-disabled="true"':''}><span class="box">${get(x.d).done?'✓':i+1}</span><span>${C.gym==='free'?'Ngày '+(i+1):x.title}<br><span class="sub">${dm(x.d)}${x.d===today?' · hôm nay':''}${C.gym!=='free'&&x.items.length?' · '+x.items.map(y=>y[0]).join(', '):''}</span></span></button></li>`).join('')}</ul></section>`;
+}
+function setupView(){
+  const box=(name,val,label,on)=>`<label class="opt"><input type="checkbox" name="${name}" value="${val}" ${on?'checked':''}><span>${label}</span></label>`;
+  return `${cfg?`<div class="top"><button data-closeset>${ic('prev')}Dữ liệu</button><h1>Cài đặt</h1></div>`
+    :`<h1>Chào bạn</h1><div class="sub">Chọn những gì bạn muốn theo dõi rồi bấm Bắt đầu. Sau này đổi được.</div>
+    <section class="card"><h2>Đã dùng app trước đây?</h2><div class="row"><label class="filebtn">Khôi phục từ bản sao lưu<input type="file" accept=".json,.txt,application/json,text/plain" id="restore" hidden></label></div></section>`}
+  <form id="setform"><section class="card"><h2>Theo dõi</h2>${Object.entries(MODS).map(([k,l])=>box('on',k,l,C.on[k])).join('')}</section>
+  <section class="card"><h2>Mục tiêu</h2><label class="sub">Ngày bắt đầu chu kỳ 30 ngày<input type="date" name="start" max="${today}" value="${C.start}"></label>
+    <label class="sub">Mốc nước mỗi ngày (ml)<input type="number" name="goal" inputmode="numeric" min="500" max="10000" step="50" value="${C.goal}"></label>
+    <label class="opt"><input type="radio" name="gym" value="plan" ${C.gym==='plan'?'checked':''}><span>Tập theo lịch mẫu 30 ngày cho người mới</span></label>
+    <label class="opt"><input type="radio" name="gym" value="free" ${C.gym==='free'?'checked':''}><span>Tự tập, chỉ đánh dấu đã tập</span></label></section>
+  <section class="card"><h2>Checklist</h2>${ITEMS.map((t,i)=>box('item',i,t,!C.off.includes(i))).join('')}
+    ${C.custom.map(([i,t])=>box('custom',i,esc(t),true)).join('')}
+    <label class="sub">Thêm mục riêng, mỗi dòng một mục<textarea name="more" rows="2"></textarea></label></section>
+  <section class="card"><h2>Nâng cao</h2>${box('bot','1','Gửi số liệu sang bot Telegram của riêng tôi',C.bot)}</section>
+  <div class="note">Mốc nước và bài tập chỉ để tham khảo. Đau hoặc có bệnh nền thì hỏi bác sĩ trước khi tập.</div>
+  <button type="submit" class="send">${cfg?'Lưu cài đặt':'Bắt đầu'}</button></form>`;
+}
+function applySetup(f){
+  const v=new FormData(f), on={};Object.keys(MODS).forEach(k=>on[k]=v.getAll('on').includes(k));
+  if(!Object.values(on).some(Boolean))return toast('Chọn ít nhất một mục để theo dõi');
+  const items=v.getAll('item').map(Number), keep=v.getAll('custom').map(Number);
+  let seq=C.seq;const custom=C.custom.filter(x=>keep.includes(x[0]));
+  String(v.get('more')||'').split('\n').map(t=>t.trim()).filter(Boolean).forEach(t=>custom.push([seq++,t]));
+  cfg=fix({start:v.get('start'),goal:v.get('goal'),on,gym:v.get('gym'),off:ITEMS.map((_,i)=>i).filter(i=>!items.includes(i)),custom,seq,bot:v.has('bot')},C);
+  saveCfg();location.reload();
+}
+function restore(x){
+  const v2=x&&x.v===2, data=v2?x.db:x;
+  if(!data||typeof data!=='object'||Array.isArray(data)||!Object.keys(data).every(k=>isDate(k)&&data[k]&&typeof data[k]==='object'))throw 0;
+  if(!confirm('Thay dữ liệu hiện tại bằng bản sao lưu?'))return;
+  const time=t=>/^\d\d:\d\d$/.test(t)?t:'', clean={};
+  Object.entries(data).forEach(([k,d])=>clean[k]={...blank(),...d,water:Math.max(0,+d.water||0),cigs:d.cigs==null?null:Math.max(0,+d.cigs||0),bed:time(d.bed),wake:time(d.wake)});
+  db=clean;save();cfg=v2?fix(x.cfg):fix(LEGACY,LEGACY);saveCfg();location.reload();
 }
 function dataView(){
-  return `<h1>Dữ liệu</h1><section class="card"><h2>Sao lưu</h2><div class="sub">Dữ liệu nằm trên điện thoại, nên thỉnh thoảng lưu một bản.</div>
+  if(settings)return setupView();
+  return `<h1>Dữ liệu</h1><section class="card"><h2>Cài đặt</h2><div class="sub">Mục theo dõi, ngày bắt đầu, mốc nước, checklist.</div><div class="row"><button data-settings>Mở cài đặt</button></div></section><section class="card"><h2>Sao lưu</h2><div class="sub">Dữ liệu nằm trên điện thoại, nên thỉnh thoảng lưu một bản.</div>
     <div class="row"><button data-csv>Xuất bảng (Excel)</button><button data-backup>Sao lưu</button></div>
     <div class="sub">Sao lưu gần nhất: ${ls(BKKEY)?new Date(+ls(BKKEY)).toLocaleDateString('vi'):'chưa có'}</div>
     <div class="row"><label class="filebtn">Khôi phục từ bản sao lưu<input type="file" accept=".json,.txt,application/json,text/plain" id="restore" hidden></label></div></section>
-  <section class="card"><h2>Nối với bot poteto</h2><div class="sub">Nhập tên bot Telegram một lần. Sau đó màn chính có nút gửi số liệu; trong Telegram bấm <b>Bắt đầu</b> rồi <b>Lưu</b>.</div>
-    <div class="row"><input type="text" id="botname" autocapitalize="off" autocorrect="off" value="${esc(ls(BOTKEY))}" placeholder="@tên_bot"></div></section>
+  ${C.bot||ls(BOTKEY)?`<section class="card"><h2>Nối với bot poteto</h2><div class="sub">Nhập tên bot Telegram một lần. Sau đó màn chính có nút gửi số liệu; trong Telegram bấm <b>Bắt đầu</b> rồi <b>Lưu</b>.</div>
+    <div class="row"><input type="text" id="botname" autocapitalize="off" autocorrect="off" value="${esc(ls(BOTKEY))}" placeholder="@tên_bot"></div></section>`:''}
   <section class="card"><h2>Cập nhật</h2><div class="sub">Đang dùng bản ${VER}. ${NATIVE?'Có bản mới thì app hỏi để tải và cài đè':'Có bản mới thì app tự nạp khi mở lại'}; số liệu giữ nguyên.</div>
     <div class="row"><button data-update>Kiểm tra bản mới</button></div></section>`;
 }
 function render(){
+  document.querySelector('nav').hidden=!cfg;
+  if(!cfg){el.innerHTML=setupView();return}
   el.innerHTML=[()=>sec?detail(sec):homeView(),progressView,planView,dataView][tab]();
   document.querySelectorAll('nav button').forEach((b,i)=>b.className=i===tab?'sel':'');
 }
@@ -231,11 +297,12 @@ function download(name,text,type){
 }
 function csv(){
   const q=v=>{let s=String(v==null?'':v);if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
-  const rows=[['Ngày','Nước (ml)','Thuốc lá','Giờ ngủ','Giờ dậy','Tập/nghỉ',...SLOTS.map(s=>s[1]),...ITEMS]];
-  P.days.forEach(x=>{if(!db[x.d])return;const d=get(x.d);rows.push([x.d,d.water||'',d.cigs,d.bed,d.wake,d.done?'Đã ghi':'',...SLOTS.map(([k])=>d.meals[k]?d.food[k]||'Đã ăn':''),...ITEMS.map((_,i)=>{const v=ck(d,i);return v?MARK[v][1]:''})])});
+  const items=[...ITEMS.map((t,i)=>[i,t]),...C.custom];
+  const rows=[['Ngày','Nước (ml)','Thuốc lá','Giờ ngủ','Giờ dậy','Tập/nghỉ',...SLOTS.map(s=>s[1]),...items.map(x=>x[1])]];
+  Object.keys(db).sort().forEach(k=>{const d=get(k);rows.push([k,d.water||'',d.cigs,d.bed,d.wake,d.done?'Đã ghi':'',...SLOTS.map(([m])=>d.meals[m]?d.food[m]||'Đã ăn':''),...items.map(([i])=>{const v=ck(d,i);return v?MARK[v][1]:''})])});
   return '\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n');
 }
-let pushed=false, undo=null, timer=0;
+let pushed=false, undo=null, timer=0, settings=false;
 function show(){render();scrollTo(0,0)}
 function openSec(id){ sec=id; tab=0;
   try{ if(pushed)history.replaceState({sec:id},''); else{history.pushState({sec:id},'');pushed=true} }catch(e){}
@@ -258,7 +325,11 @@ el.addEventListener('click',e=>{
   if('open' in a){if(+a.open>last)return toast('Chưa đến ngày này');n=+a.open;tab=0;sec=null;return show()}
   if('sample' in a){sample=!sample;return render()}
   if('alt' in a){alt++;return render()}
-  if('setup' in a){tab=3;return show()}
+  if('setup' in a){tab=3;settings=false;return show()}
+  if('settings' in a){settings=true;return show()}
+  if('closeset' in a){settings=false;return show()}
+  if('cycle' in a){if(confirm('Bắt đầu chu kỳ 30 ngày mới từ hôm nay? Số liệu cũ vẫn giữ.')){cfg.start=today;saveCfg();location.reload()}return}
+  if(!cfg)return;
   if('csv' in a)return download('poteto.csv',csv(),'text/csv');
   if('backup' in a)return backup();
   if('update' in a)return update(true);
@@ -284,10 +355,10 @@ el.addEventListener('change',e=>{
   if(t.id==='botname'){const v=t.value.trim().replace(/^@|^https?:\/\/t\.me\//,'');
     if(v&&!/^\w{5,32}$/.test(v))return toast('Tên bot chưa đúng');lsSet(BOTKEY,v);return toast(v?'Đã nối với @'+v:'Đã bỏ nối bot')}
   if(t.dataset.s){const d=day();d[t.dataset.s]=t.value;save();document.getElementById('slept').textContent=sleepText(d)}
-  else if(t.id==='restore'&&t.files[0])t.files[0].text().then(s=>{const x=JSON.parse(s);if(!x||typeof x!=='object'||!Object.keys(x).every(k=>idx(k)>=0))throw 0;
-    if(confirm('Thay dữ liệu hiện tại bằng bản sao lưu?')){db=x;save();tab=0;sec=null;show()}}).catch(()=>alert('Tệp không đúng bản sao lưu poteto'));
+  else if(t.id==='restore'&&t.files[0])t.files[0].text().then(x=>restore(JSON.parse(x))).catch(()=>alert('Tệp không đúng bản sao lưu poteto'));
 });
-document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{if(i===0){n=last;if(sec)return tab=0,goHome()}sec=null;tab=i;show()});
+el.addEventListener('submit',e=>{e.preventDefault();applySetup(e.target)});
+document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{if(i===0){n=last;if(sec)return tab=0,goHome()}sec=null;settings=false;tab=i;show()});
 render();
 async function update(ask){
   if(NATIVE)return NATIVE.checkUpdate(!!ask);

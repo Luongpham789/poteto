@@ -1,6 +1,8 @@
 # poteto
 
-App theo dõi thói quen 30 ngày trên điện thoại: nước, bữa ăn, tập/nghỉ, giấc ngủ, thuốc lá và checklist hằng ngày.
+App theo dõi thói quen trên điện thoại theo chu kỳ 30 ngày. Lần đầu mở, bạn tự chọn mục muốn theo dõi: nước, tập luyện, bữa ăn, thuốc lá, giấc ngủ, checklist.
+
+Mốc nước và lịch tập mẫu chỉ để tham khảo. Đau hoặc có bệnh nền thì hỏi bác sĩ.
 
 <p><img src="docs/hom-nay.png" width="240" alt="Màn Hôm nay"> <img src="docs/du-lieu.png" width="240" alt="Màn Dữ liệu"></p>
 
@@ -15,11 +17,13 @@ Chi tiết: [HUONG-DAN-CAI-DAT.md](HUONG-DAN-CAI-DAT.md)
 
 ## Tính năng
 
+- Tự chọn mục theo dõi, ngày bắt đầu, mốc nước; thêm mục checklist riêng
+- Tập theo lịch mẫu cho người mới hoặc tự tập và đánh dấu
 - Ghi một chạm, có hoàn tác, xem tiến độ và lịch 30 ngày
 - Dùng được khi mất mạng
 - Dữ liệu chỉ nằm trên điện thoại; sao lưu, khôi phục, xuất bảng Excel
 - Tự cập nhật: bản web lấy bản mới khi mở lại, bản Android hỏi để tải và cài đè
-- Gửi số liệu một ngày sang bot Telegram riêng (chỉ chủ bot dùng được)
+- Tuỳ chọn: gửi số liệu một ngày sang bot Telegram của riêng bạn (bot không kèm trong repo)
 
 ## Mã nguồn
 

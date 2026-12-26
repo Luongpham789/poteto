@@ -59,6 +59,7 @@ jobs:
         with: {name: screens, path: shots}
 
   release:
+    if: github.ref == 'refs/heads/main'
     needs: [build, test]
     runs-on: ubuntu-latest
     permissions:
@@ -76,6 +77,7 @@ jobs:
             --title "poteto Android $VER" --notes "Tải poteto.apk về điện thoại Android rồi mở để cài."
 
   update-check:
+    if: github.ref == 'refs/heads/main'
     needs: [build, release]
     runs-on: ubuntu-latest
     steps:
