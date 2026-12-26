@@ -23,9 +23,9 @@ def find(pattern, wait=40):
     end = time.time() + wait
     while True:
         ns = nodes()
-        for n in ns:
-            if re.search(pattern, label(n), re.I):
-                return n
+        hits = [n for n in ns if re.search(pattern, label(n), re.I)]
+        if hits:  # tiêu đề và nút có thể trùng chữ: ưu tiên nút
+            return next((n for n in hits if 'Button' in n.get('class', '')), hits[0])
         for n in ns:  # hộp "không phản hồi" của máy ảo chậm
             if n.get('text') == 'Wait':
                 tap_node(n)
