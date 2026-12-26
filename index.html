@@ -356,7 +356,7 @@ const shown=()=>[...ITEMS.map((t,i)=>[i,t]).filter(([i])=>!C.off.includes(i)&&(!
 const done=d=>shown().filter(([i])=>ck(d,i)).length;
 const sleepText=d=>{const h=hours(d);return h===null?'Chưa ghi':num(Math.round(h*10)/10)+' giờ'};
 const past=()=>cur()===today?'':`<div class="past">Đang ghi ngày ${dm(cur())}<button data-today>Về ${today>P.days[29].d?'ngày cuối':'hôm nay'}</button></div>`;
-const BKKEY='anrie-bk', VER='13', NATIVE=window.PotetoNative;
+const BKKEY='anrie-bk', VER='14', NATIVE=window.PotetoNative;
 const ls=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 function payload(){ // gói 1 ngày, tối đa 64 ký tự theo giới hạn của Telegram
@@ -542,17 +542,48 @@ function weightCard(){
     ${v.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x)}" r="4"/><text x="${X(i)}" y="${Y(x)-10}">${dec(x)}</text><text class="day" x="${X(i)}" y="120">${dm(keys[i])}</text>`).join('')}</svg>
     ${t?`<div class="sub">Mong muốn ${dec(t)} kg · ${(T.goal==='lose'?now<=t:now>=t)?'đã đạt':`còn ${dec(Math.round(Math.abs(now-t)*10)/10)} kg`}</div>`:''}</section>`;
 }
+// Báo cáo checklist: tách câu trả lời, mục không áp dụng và mục chưa ghi.
+function checklistStats(keys,items,read){
+  const total={yes:0,no:0,na:0,missing:0,rows:[]};
+  for(const [id,label] of items){
+    const row={id,label,yes:0,no:0,na:0,missing:0};
+    for(const k of keys){
+      const value=read(k,id);
+      row[value==='co'?'yes':value==='chua'?'no':value==='kad'?'na':'missing']++;
+    }
+    for(const f of ['yes','no','na','missing'])total[f]+=row[f];
+    total.rows.push(row);
+  }
+  return total;
+}
+const checklistPct=x=>x.yes+x.no?Math.round(100*x.yes/(x.yes+x.no)):null;
+function checklistReport(cycleKeys,items){
+  if(!C.on.check||!items.length)return '';
+  const read=(k,i)=>db[k]?ck(get(k),i):'';
+  const period=checklistStats(cycleKeys,items,read);
+  const recent=checklistStats(cycleKeys.filter(k=>k>=ago(6)),items,read);
+  const percent=x=>checklistPct(x)===null?'Chưa có dữ liệu':checklistPct(x)+'%';
+  const summary=(label,x)=>`<div class="fact"><span>${label}</span><b>${percent(x)}</b></div>`;
+  return `<section class="card" id="check-progress"><h2>Hoàn thành thói quen</h2>
+    ${summary('7 ngày gần nhất trong kỳ',recent)}${summary('Cả kỳ',period)}
+    <div class="sub">Đã làm: ${period.yes} · Chưa làm: ${period.no} · Không áp dụng: ${period.na} · Chưa ghi: ${period.missing}</div>
+    <div class="note">Tỷ lệ = đã làm / (đã làm + chưa làm). Không áp dụng và chưa ghi không tính vào tỷ lệ; xem số mục chưa ghi để biết mức độ đầy đủ. Hôm nay có thể chưa ghi hết.</div>
+    <details class="fold"><summary>Từng thói quen trong kỳ</summary>${period.rows.map(x=>`<div class="fact"><span>${esc(x.label)}</span><b>${percent(x)}</b></div><div class="sub">${x.yes} đã làm · ${x.no} chưa làm · ${x.na} không áp dụng · ${x.missing} chưa ghi</div>`).join('')}</details>
+    <div class="sub">Tính theo các mục hiện đang bật trong checklist. Đây là kết quả tự ghi, không phải điểm sức khỏe.</div></section>`;
+}
 function progressView(){
   const keys=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return iso(d)});
   const series=f=>keys.map(k=>db[k]?f(get(k)):null);
-  let logged=0,yes=0,no=0,gym=0;
-  P.days.slice(0,last+1).forEach(x=>{if(!db[x.d])return;const d=get(x.d);logged++;if(d.done)gym++;shown().forEach(([i])=>{const v=ck(d,i);if(v==='co')yes++;if(v==='chua')no++})});
+  let logged=0,gym=0;
+  const cycleKeys=P.days.slice(0,last+1).map(x=>x.d);
+  cycleKeys.forEach(k=>{if(!db[k])return;const d=get(k);logged++;if(d.done)gym++});
   return `<h1>Tiến độ</h1><div class="sub">Số liệu đã bấm trên điện thoại này</div>
   <section class="card"><h2>Nhận xét tuần</h2>${advise(nowProfile(),week(),GOAL).map(x=>`<p class="advice">${x}</p>`).join('')}</section>
   <section class="card"><h2>7 ngày qua</h2><div>Chuỗi ngày ghi liên tiếp: <b>${streak()}</b></div>${C.on.gym?`<div>Vận động: <b>${activeMinutes()} phút</b>${!C.profile||C.profile.age>=18?' / mốc 150 phút':''}</div>`:''}</section>
   ${C.on.body?weightCard():''}
   <section class="card"><h2>Cả kỳ</h2><div>Ngày có ghi: <b>${logged}/${last+1}</b></div>${C.on.gym?`<div>Buổi tập / nghỉ đã ghi: <b>${gym}/${last+1}</b></div>`:''}
-    <div>Đã làm / mục đã trả lời: <b>${yes}/${yes+no}</b></div></section>
+    <div class="sub">Ngày có ghi không đồng nghĩa đã hoàn thành mọi mục tiêu.</div></section>
+  ${checklistReport(cycleKeys,shown())}
   <details class="fold"><summary>Biểu đồ 7 ngày</summary>
   ${C.on.water?chart('Nước',series(d=>d.water||null),keys.map(dm),'ml'):''}
   ${C.on.smoke?chart('Thuốc lá',series(d=>d.cigs),keys.map(dm),'điếu'):''}
