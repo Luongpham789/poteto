@@ -66,7 +66,12 @@ def smoke():
     adb('install', 'out/new.apk')
     launch()
     need(r'Chào bạn', '00-chao', 90)  # đợi trang nạp xong rồi mới vuốt
-    for _ in range(15):  # nút Bắt đầu nằm cuối màn chào
+    tap(r'Tạo lộ trình cho riêng tôi', '00-nut-phong-van')
+    need(r'Bạn muốn đạt điều gì', '00-cau-hoi-1')
+    adb('shell', 'input', 'keyevent', 'BACK')
+    time.sleep(2)
+    tap(r'Tự chọn mục theo dõi', '00-tu-chon')
+    for _ in range(15):  # nút Bắt đầu nằm cuối màn tự chọn
         if find(r'^Bắt đầu ?$', 0):
             break
         adb('shell', 'input', 'swipe', '1040', '1900', '1040', '600', '200')
@@ -77,7 +82,7 @@ def smoke():
     adb('install', '-r', 'out/next.apk')
     launch()
     need(r'250 ml', '03-cai-de-con-so-lieu')
-    tap(r'Dữ liệu', '04-tab-du-lieu')
+    tap(r'Hồ sơ', '04-tab-ho-so')
     tap(r'^Sao lưu ?$', '05-nut-sao-luu')
     tap(r'^save ?$', '06-hop-luu-tep')
     need(r'Sao lưu gần nhất: \d', '07-da-luu')

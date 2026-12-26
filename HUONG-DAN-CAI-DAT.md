@@ -15,14 +15,19 @@
 
 ## Lần đầu mở app
 
-Chọn mục muốn theo dõi, ngày bắt đầu, mốc nước và cách tập rồi bấm **Bắt đầu**. Đã có tệp sao lưu thì bấm **Khôi phục từ bản sao lưu** ngay trên màn chào. Muốn đổi sau này: **Dữ liệu** > **Mở cài đặt**.
+- **Tạo lộ trình cho riêng tôi:** trả lời 8 câu, xem kết quả rồi bấm **Dùng lộ trình này**.
+- **Tự chọn mục theo dõi:** chọn mục, ngày bắt đầu, mốc nước, cách tập rồi bấm **Bắt đầu**.
+
+Đã có tệp sao lưu thì bấm **Khôi phục từ bản sao lưu** ngay trên màn chào. Muốn đổi sau này: **Hồ sơ** > **Làm lại phỏng vấn** hoặc **Mở cài đặt**.
+
+Đổi điện thoại thì **Sao lưu** ở máy cũ rồi khôi phục ở máy mới; app Android không tự sao lưu lên đám mây.
 
 ## Cập nhật
 
-- **iPhone:** tắt hẳn app rồi mở lại khi có mạng, hoặc **Dữ liệu** > **Kiểm tra bản mới**.
+- **iPhone:** tắt hẳn app rồi mở lại khi có mạng, hoặc **Hồ sơ** > **Kiểm tra bản mới**.
 - **Android:** mở app, có bản mới thì bấm **Tải và cài**. Lần đầu cần cho phép app poteto cài đặt, bật xong quay lại bấm **Kiểm tra bản mới**.
 
 ## Nối với bot Telegram (tuỳ chọn, cần bot của riêng bạn)
 
-1. **Dữ liệu** > **Mở cài đặt** > **Nâng cao**, bật gửi số liệu rồi bấm **Lưu cài đặt**.
-2. Vào **Dữ liệu** > **Nối với bot poteto**, nhập tên bot của bạn.
+1. **Hồ sơ** > **Mở cài đặt** > **Nâng cao**, bật gửi số liệu rồi bấm **Lưu cài đặt**.
+2. Vào **Hồ sơ** > **Nối với bot poteto**, nhập tên bot của bạn.
