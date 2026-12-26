@@ -41,7 +41,7 @@ import java.util.regex.Pattern;
 public class MainActivity extends Activity {
     // Không đổi địa chỉ này: đổi là mất dữ liệu trong localStorage.
     private static final String HOST = "appassets.androidplatform.net";
-    private static final String REPO = "Luongpham789/anrie-app";
+    private static final String REPO = "Luongpham789/poteto";
     private static final int SAVE = 1, PICK = 2;
 
     private WebView web;

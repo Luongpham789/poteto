@@ -111,7 +111,7 @@ const NAMES={water:'Nước',gym:'Bài tập',eat:'Bữa ăn',smoke:'Thuốc lá
 const IDS=Object.keys(NAMES);
 const sleepText=d=>{const h=hours(d);return h===null?'Chưa ghi':num(Math.round(h*10)/10)+' giờ'};
 const past=()=>cur()===today?'':`<div class="past">Đang ghi ngày ${dm(cur())}<button data-today>Về ${today>P.days[29].d?'ngày cuối':'hôm nay'}</button></div>`;
-const BOTKEY='anrie-bot', BKKEY='anrie-bk', VER='9', NATIVE=window.PotetoNative;
+const BOTKEY='anrie-bot', BKKEY='anrie-bk', VER='10', NATIVE=window.PotetoNative;
 const ls=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 function payload(){ // gói 1 ngày, tối đa 64 ký tự theo giới hạn của Telegram

@@ -2,7 +2,7 @@
 
 ## iPhone (cài mới)
 
-1. Mở **Safari**, vào https://luongpham789.github.io/anrie-app/
+1. Mở **Safari**, vào https://luongpham789.github.io/poteto/
 2. Bấm nút **Chia sẻ** (ô vuông có mũi tên lên).
 3. Chọn **Thêm vào MH chính** (không thấy thì vuốt xuống).
 4. Ô xem trước phải có củ khoai và chữ **poteto**, rồi bấm **Thêm**.
@@ -20,7 +20,7 @@ Nếu ô xem trước vẫn hiện hình xanh: sau khi đã có tệp sao lưu, 
 
 ## Android (8 trở lên)
 
-1. Mở https://github.com/Luongpham789/anrie-app/releases/latest/download/poteto.apk
+1. Mở https://github.com/Luongpham789/poteto/releases/latest/download/poteto.apk
 2. Mở tệp vừa tải.
 3. Máy hỏi quyền thì cho phép **cài từ nguồn này**, rồi bấm **Cài đặt**.
 
