@@ -46,6 +46,9 @@ def need(pattern, name, wait=40):
     shot(name)
     if n is None:
         print('MÀN HÌNH:', [label(x) for x in nodes() if label(x).strip()])
+        log = adb('logcat', '-d', '-t', '4000', check=False).decode('utf-8', 'replace')
+        for l in [x for x in log.splitlines() if re.search(r'poteto|chromium|AndroidRuntime|am_kill|am_proc|lowmemorykiller', x)][-40:]:
+            print('LOG', l[:220])
         sys.exit(f'FAIL {name}: không thấy {pattern!r}')
     print('PASS', name)
     return n
